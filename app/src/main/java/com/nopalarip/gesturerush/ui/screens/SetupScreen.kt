@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -53,7 +54,7 @@ fun SetupScreen(
     isMuted: Boolean,
     onTeam1Change: (String) -> Unit,
     onTeam2Change: (String) -> Unit,
-    onRoundsChange: (String) -> Unit,
+    onMaxPassesChange: (String) -> Unit,
     onDifficultySelect: (Difficulty) -> Unit,
     onMixModeChange: (Boolean) -> Unit,
     onCategoryToggle: (Category) -> Unit,
@@ -63,7 +64,7 @@ fun SetupScreen(
 ) {
     val errors = form.validationErrors()
     val canStart = errors.isEmpty() && availableCardCount > 0
-    val parsedRounds = form.roundsText.toIntOrNull()
+    val parsedPasses = form.maxPassesText.toIntOrNull()
 
     Scaffold(
         topBar = {
@@ -147,7 +148,7 @@ fun SetupScreen(
                 ) {
                     Text("Teams (2 Teams)", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "Half 1: Team 1 guesses (holds phone) while Team 2 acts. Half 2: Roles swap.",
+                        text = "Half 1: Team 1 guesses (holds phone) while Team 2 acts. Half 2: Roles swap with a fresh shuffled deck.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -173,7 +174,7 @@ fun SetupScreen(
                 }
             }
 
-            // Section 2: Rounds & Tilt Controls
+            // Section 2: Lives (Max Passes) & Tilt Controls
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -182,18 +183,34 @@ fun SetupScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Rounds & Tilt Controls", style = MaterialTheme.typography.titleMedium)
+                    Text("Lives / Max Passes (No Timer)", style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(
-                        value = form.roundsText,
-                        onValueChange = onRoundsChange,
-                        label = { Text("Rounds per Team (1–20)") },
+                        value = form.maxPassesText,
+                        onValueChange = onMaxPassesChange,
+                        label = { Text("Max Passes per Team (1–10)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (parsedRounds != null && parsedRounds in 1..20) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            text = "Each team plays $parsedRounds guessing turns (${parsedRounds * 2} total words). No timer — tilt UP for Correct, tilt DOWN for Pass.",
+                            "Quick preset:",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        listOf("3", "5", "7").forEach { preset ->
+                            AssistChip(
+                                onClick = { onMaxPassesChange(preset) },
+                                label = { Text("$preset passes") }
+                            )
+                        }
+                    }
+                    if (parsedPasses != null && parsedPasses in 1..10) {
+                        Text(
+                            text = "Guess as many of the $availableCardCount cards as possible! Turn ends after $parsedPasses Passes or when all cards are cleared. Tilt UP = Correct, Tilt DOWN = Pass.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

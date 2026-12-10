@@ -1,5 +1,6 @@
 package com.nopalarip.gesturerush.domain.engine
 
+import com.nopalarip.gesturerush.domain.model.HalfEndReason
 import com.nopalarip.gesturerush.domain.model.MatchConfig
 import com.nopalarip.gesturerush.domain.model.MatchEvent
 import com.nopalarip.gesturerush.domain.model.MatchState
@@ -16,47 +17,52 @@ data class EngineStepResult(
 )
 
 /**
- * Deterministic state machine for Gesture Rush's direct-flow cross-team tilt charades.
+ * Deterministic state machine for Gesture Rush's Lives (Max Pass) + Full-Deck Clear mode.
  *
- * - StartMatch enters Half 1 Turn 1 directly (no intermediate "I'm Ready" screen).
- * - Tilt UP (Correct) or Tilt DOWN (Pass) immediately advances to the next card.
- * - After Half 1 Turn N -> RoleSwap -> StartHalf2 enters Half 2 Turn 1 directly.
- * - After Half 2 Turn N -> MatchSummary with total score and full word-by-word history.
+ * - Half 1 (Team 1 guesses, Team 2 acts): guesses as many cards as possible from the shuffled
+ *   deck until either `passesUsedInHalf >= config.maxPasses` (out of lives) OR all cards in
+ *   the deck are cleared (`DECK_CLEARED`).
+ * - RoleSwap interstitial: announces Half 1 result and resets a fresh shuffled deck for Half 2.
+ * - Half 2 (Team 2 guesses, Team 1 acts): same fair full-deck pool and lives.
+ * - MatchSummary: winner/tie, total correct count, and word-by-word results list.
  */
 class MatchEngine(
     private val deckProvider: (MatchConfig) -> List<WordCard>,
     private val random: Random = Random.Default
 ) {
-    private var deckManager: DeckManager? = null
+    private var halfDeck: ArrayDeque<WordCard> = ArrayDeque()
 
-    fun peekNextCard(): WordCard? = deckManager?.peekNext()
+    fun peekNextCard(): WordCard? = halfDeck.firstOrNull()
 
     fun reduce(current: MatchState, event: MatchEvent): EngineStepResult = when (event) {
-        is MatchEvent.StartMatch -> startNewMatch(event.config)
+        is MatchEvent.StartMatch -> startHalf1(event.config)
 
-        is MatchEvent.MarkCorrect -> resolveTurn(current, event.turnId, TurnOutcome.CORRECT)
+        is MatchEvent.MarkCorrect -> resolveCard(current, event.turnId, TurnOutcome.CORRECT)
 
-        is MatchEvent.MarkPass -> resolveTurn(current, event.turnId, TurnOutcome.PASSED)
+        is MatchEvent.MarkPass -> resolveCard(current, event.turnId, TurnOutcome.PASSED)
 
         MatchEvent.StartHalf2 -> {
             if (current !is MatchState.RoleSwap) {
                 EngineStepResult(current)
             } else {
-                val deck = requireNotNull(deckManager) { "DeckManager not initialized." }
-                val draw = deck.drawNext()
+                val cards = deckProvider(current.config)
+                require(cards.isNotEmpty()) { "Cannot start Half 2 with an empty deck." }
+                halfDeck = ArrayDeque(cards.shuffled(random))
+                val firstCard = halfDeck.removeFirst()
                 EngineStepResult(
                     state = MatchState.TurnActive(
                         config = current.config,
                         turnId = current.nextTurnId,
                         half = 2,
-                        turnInHalf = 1,
+                        cardsPlayedInHalf = 1,
+                        totalDeckSize = cards.size,
+                        passesUsedInHalf = 0,
                         guesserTeam = current.nextGuesserTeam,
                         actorTeam = current.nextActorTeam,
                         scores = current.scores,
                         playedCards = current.playedCards,
-                        currentCard = draw.card
-                    ),
-                    deckReshuffled = draw.deckReshuffled
+                        currentCard = firstCard
+                    )
                 )
             }
         }
@@ -66,38 +72,38 @@ class MatchEngine(
                 is MatchState.MatchSummary -> current.config
                 else -> return EngineStepResult(current)
             }
-            startNewMatch(config)
+            startHalf1(config)
         }
 
         MatchEvent.ReturnToSetup -> {
-            deckManager = null
+            halfDeck.clear()
             EngineStepResult(MatchState.Setup)
         }
     }
 
-    private fun startNewMatch(config: MatchConfig): EngineStepResult {
+    private fun startHalf1(config: MatchConfig): EngineStepResult {
         val cards = deckProvider(config)
         require(cards.isNotEmpty()) { "Cannot start match with an empty deck." }
-        val deck = DeckManager(cards, random)
-        deckManager = deck
-        val draw = deck.drawNext()
+        halfDeck = ArrayDeque(cards.shuffled(random))
+        val firstCard = halfDeck.removeFirst()
         return EngineStepResult(
             state = MatchState.TurnActive(
                 config = config,
                 turnId = 1,
                 half = 1,
-                turnInHalf = 1,
+                cardsPlayedInHalf = 1,
+                totalDeckSize = cards.size,
+                passesUsedInHalf = 0,
                 guesserTeam = TeamId.TEAM_1,
                 actorTeam = TeamId.TEAM_2,
                 scores = ScoreBoard(),
                 playedCards = emptyList(),
-                currentCard = draw.card
-            ),
-            deckReshuffled = draw.deckReshuffled
+                currentCard = firstCard
+            )
         )
     }
 
-    private fun resolveTurn(
+    private fun resolveCard(
         current: MatchState,
         turnId: Int,
         outcome: TurnOutcome
@@ -105,12 +111,14 @@ class MatchEngine(
         if (current !is MatchState.TurnActive || current.turnId != turnId) {
             return EngineStepResult(current)
         }
-        val deck = requireNotNull(deckManager) { "DeckManager not initialized." }
-        deck.resolveCard(current.currentCard)
 
         val updatedScores = when (outcome) {
             TurnOutcome.CORRECT -> current.scores.increment(current.guesserTeam)
             TurnOutcome.PASSED -> current.scores
+        }
+        val updatedPasses = when (outcome) {
+            TurnOutcome.CORRECT -> current.passesUsedInHalf
+            TurnOutcome.PASSED -> current.passesUsedInHalf + 1
         }
         val updatedHistory = current.playedCards + PlayedCardRecord(
             card = current.currentCard,
@@ -118,18 +126,21 @@ class MatchEngine(
             outcome = outcome
         )
 
+        val outOfLives = updatedPasses >= current.config.maxPasses
+        val deckCleared = halfDeck.isEmpty()
+
         return when {
-            current.turnInHalf < current.config.roundsPerTeam -> {
-                val draw = deck.drawNext(avoidCardId = current.currentCard.id)
+            !outOfLives && !deckCleared -> {
+                val nextCard = halfDeck.removeFirst()
                 EngineStepResult(
                     state = current.copy(
                         turnId = current.turnId + 1,
-                        turnInHalf = current.turnInHalf + 1,
+                        cardsPlayedInHalf = current.cardsPlayedInHalf + 1,
+                        passesUsedInHalf = updatedPasses,
                         scores = updatedScores,
                         playedCards = updatedHistory,
-                        currentCard = draw.card
-                    ),
-                    deckReshuffled = draw.deckReshuffled
+                        currentCard = nextCard
+                    )
                 )
             }
 
@@ -138,6 +149,7 @@ class MatchEngine(
                     config = current.config,
                     scores = updatedScores,
                     playedCards = updatedHistory,
+                    half1EndReason = if (outOfLives) HalfEndReason.OUT_OF_LIVES else HalfEndReason.DECK_CLEARED,
                     nextGuesserTeam = TeamId.TEAM_2,
                     nextActorTeam = TeamId.TEAM_1,
                     nextTurnId = current.turnId + 1

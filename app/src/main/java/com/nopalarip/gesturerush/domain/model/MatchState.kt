@@ -15,6 +15,11 @@ enum class TurnOutcome {
     PASSED
 }
 
+enum class HalfEndReason {
+    OUT_OF_LIVES,
+    DECK_CLEARED
+}
+
 data class PlayedCardRecord(
     val card: WordCard,
     val guesserTeam: TeamId,
@@ -52,18 +57,24 @@ sealed interface MatchState {
         val config: MatchConfig,
         val turnId: Int,
         val half: Int,
-        val turnInHalf: Int,
+        val cardsPlayedInHalf: Int,
+        val totalDeckSize: Int,
+        val passesUsedInHalf: Int,
         val guesserTeam: TeamId,
         val actorTeam: TeamId,
         val scores: ScoreBoard,
         val playedCards: List<PlayedCardRecord>,
         val currentCard: WordCard
-    ) : MatchState
+    ) : MatchState {
+        val livesRemaining: Int
+            get() = (config.maxPasses - passesUsedInHalf).coerceAtLeast(0)
+    }
 
     data class RoleSwap(
         val config: MatchConfig,
         val scores: ScoreBoard,
         val playedCards: List<PlayedCardRecord>,
+        val half1EndReason: HalfEndReason,
         val nextGuesserTeam: TeamId,
         val nextActorTeam: TeamId,
         val nextTurnId: Int

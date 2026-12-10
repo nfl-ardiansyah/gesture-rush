@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -77,6 +77,8 @@ fun ActiveTurnScreen(
         onDispose { detector.stop() }
     }
 
+    val teamScore = state.scores.scoreOf(state.guesserTeam)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -93,18 +95,37 @@ fun ActiveTurnScreen(
                 .padding(bottom = 32.dp)
         )
 
-        // Top-left circular turn counter badge
+        // Top-left HUD pill: remaining lives + current team score
         Surface(
-            shape = CircleShape,
+            shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(20.dp)
-                .size(52.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Favorite,
+                    contentDescription = "Lives left",
+                    tint = Color(0xFFFCA5A5),
+                    modifier = Modifier.size(18.dp)
+                )
                 Text(
-                    text = "${state.turnInHalf}/${state.config.roundsPerTeam}",
+                    text = "${state.livesRemaining}/${state.config.maxPasses}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+                Text(
+                    text = "•",
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)
+                )
+                Text(
+                    text = "Score: $teamScore",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary

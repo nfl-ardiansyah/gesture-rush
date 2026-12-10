@@ -10,14 +10,14 @@ enum class SetupValidationError(val message: String) {
     TEAM_1_TOO_LONG("Team 1 name must be at most 24 characters."),
     TEAM_2_BLANK("Team 2 name cannot be empty."),
     TEAM_2_TOO_LONG("Team 2 name must be at most 24 characters."),
-    ROUNDS_OUT_OF_RANGE("Rounds per team must be between 1 and 20."),
+    MAX_PASSES_OUT_OF_RANGE("Max passes (lives) must be between 1 and 10."),
     MIX_CATEGORIES_NOT_DISTINCT("Mix Mode requires 2 different categories.")
 }
 
 data class MatchConfig(
     val team1Name: String = "Team 1",
     val team2Name: String = "Team 2",
-    val roundsPerTeam: Int = 5,
+    val maxPasses: Int = 3,
     val difficulty: Difficulty = Difficulty.EASY,
     val deckMode: DeckMode = DeckMode.Single(Category.ANIMAL)
 ) {
@@ -38,8 +38,8 @@ data class MatchConfig(
         if (t2.isEmpty()) add(SetupValidationError.TEAM_2_BLANK)
         else if (t2.length > MAX_TEAM_NAME_LENGTH) add(SetupValidationError.TEAM_2_TOO_LONG)
 
-        if (roundsPerTeam !in MIN_ROUNDS_PER_TEAM..MAX_ROUNDS_PER_TEAM) {
-            add(SetupValidationError.ROUNDS_OUT_OF_RANGE)
+        if (maxPasses !in MIN_PASSES..MAX_PASSES) {
+            add(SetupValidationError.MAX_PASSES_OUT_OF_RANGE)
         }
         if (deckMode is DeckMode.Mix && deckMode.first == deckMode.second) {
             add(SetupValidationError.MIX_CATEGORIES_NOT_DISTINCT)
@@ -48,7 +48,7 @@ data class MatchConfig(
 
     companion object {
         const val MAX_TEAM_NAME_LENGTH = 24
-        const val MIN_ROUNDS_PER_TEAM = 1
-        const val MAX_ROUNDS_PER_TEAM = 20
+        const val MIN_PASSES = 1
+        const val MAX_PASSES = 10
     }
 }

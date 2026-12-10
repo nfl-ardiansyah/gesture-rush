@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.nopalarip.gesturerush.domain.model.HalfEndReason
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.TeamId
 
@@ -30,6 +31,10 @@ fun RoleSwapScreen(
 ) {
     val nextActor = state.config.teamName(state.nextActorTeam)
     val nextGuesser = state.config.teamName(state.nextGuesserTeam)
+    val reasonText = when (state.half1EndReason) {
+        HalfEndReason.DECK_CLEARED -> "Deck Cleared! Fresh shuffled deck ready for Half 2."
+        HalfEndReason.OUT_OF_LIVES -> "Out of passes (${state.config.maxPasses}/${state.config.maxPasses})! Fresh shuffled deck ready for Half 2."
+    }
 
     Scaffold { padding ->
         Column(
@@ -64,7 +69,7 @@ fun RoleSwapScreen(
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "Time for Half 2 (${state.config.roundsPerTeam} turns).",
+                    text = reasonText,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

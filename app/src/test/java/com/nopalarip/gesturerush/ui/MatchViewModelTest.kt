@@ -25,7 +25,7 @@ class MatchViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    private fun sampleDeck(): List<WordCard> = (1..15).map { i ->
+    private fun sampleDeck(): List<WordCard> = (1..3).map { i ->
         WordCard(
             id = "animal_easy_%02d".format(i),
             word = "Animal $i",
@@ -49,7 +49,7 @@ class MatchViewModelTest {
     }
 
     @Test
-    fun `startMatch enters landscape directly and advances card-to-card on tilt`() = runTest(testDispatcher) {
+    fun `maxPasses ends Half 1 and fresh deck runs Half 2 until deck cleared`() = runTest(testDispatcher) {
         val vm = MatchViewModel(
             cardsForMode = { _, _ -> sampleDeck() },
             attributionsProvider = { emptyList() },
@@ -58,25 +58,29 @@ class MatchViewModelTest {
             flashDurationMillis = 0L
         )
 
-        vm.updateRoundsText("1")
+        vm.updateMaxPassesText("1")
         vm.startMatch()
         assertTrue(vm.uiState.value.isLandscapeGameplay)
-        assertTrue(vm.uiState.value.matchState is MatchState.TurnActive)
 
-        // Tilt UP -> Correct -> RoleSwap
+        // Half 1: 1 Correct, then 1 Pass -> out of lives -> RoleSwap
         vm.onMarkCorrect()
+        advanceUntilIdle()
+        vm.onMarkPass()
         advanceUntilIdle()
         assertFalse(vm.uiState.value.isLandscapeGameplay)
         assertTrue(vm.uiState.value.matchState is MatchState.RoleSwap)
 
-        // StartHalf2 enters landscape directly -> Tilt DOWN -> Pass -> MatchSummary
+        // Half 2: Team 2 clears all 3 cards -> MatchSummary
         vm.onStartHalf2()
         assertTrue(vm.uiState.value.isLandscapeGameplay)
-        vm.onMarkPass()
-        advanceUntilIdle()
+        repeat(3) {
+            vm.onMarkCorrect()
+            advanceUntilIdle()
+        }
 
         val summary = vm.uiState.value.matchState as MatchState.MatchSummary
-        assertEquals(2, summary.playedCards.size)
-        assertEquals(1, summary.scores.totalCorrect)
+        assertEquals(1, summary.scores.team1Score)
+        assertEquals(3, summary.scores.team2Score)
+        assertEquals(5, summary.playedCards.size)
     }
 }

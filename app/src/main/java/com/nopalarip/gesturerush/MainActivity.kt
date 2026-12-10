@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
                             isMuted = uiState.isMuted,
                             onTeam1Change = viewModel::updateTeam1Name,
                             onTeam2Change = viewModel::updateTeam2Name,
-                            onRoundsChange = viewModel::updateRoundsText,
+                            onMaxPassesChange = viewModel::updateMaxPassesText,
                             onDifficultySelect = viewModel::selectDifficulty,
                             onMixModeChange = viewModel::setMixMode,
                             onCategoryToggle = viewModel::toggleCategory,

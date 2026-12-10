@@ -26,12 +26,12 @@ class MatchConfigValidationTest {
     }
 
     @Test
-    fun `out of range rounds fail validation`() {
-        val low = MatchConfig(roundsPerTeam = 0).validate()
-        assertTrue(SetupValidationError.ROUNDS_OUT_OF_RANGE in low)
+    fun `out of range maxPasses fail validation`() {
+        val low = MatchConfig(maxPasses = 0).validate()
+        assertTrue(SetupValidationError.MAX_PASSES_OUT_OF_RANGE in low)
 
-        val high = MatchConfig(roundsPerTeam = 21).validate()
-        assertTrue(SetupValidationError.ROUNDS_OUT_OF_RANGE in high)
+        val high = MatchConfig(maxPasses = 11).validate()
+        assertTrue(SetupValidationError.MAX_PASSES_OUT_OF_RANGE in high)
     }
 
     @Test

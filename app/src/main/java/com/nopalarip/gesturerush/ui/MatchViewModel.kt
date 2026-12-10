@@ -29,13 +29,13 @@ import kotlinx.coroutines.launch
 data class SetupFormState(
     val team1Name: String = "Team 1",
     val team2Name: String = "Team 2",
-    val roundsText: String = "5",
+    val maxPassesText: String = "3",
     val difficulty: Difficulty = Difficulty.EASY,
     val isMixMode: Boolean = false,
     val selectedCategories: List<Category> = listOf(Category.ANIMAL)
 ) {
     fun toMatchConfigOrNull(): MatchConfig? {
-        val rounds = roundsText.toIntOrNull() ?: return null
+        val passes = maxPassesText.toIntOrNull() ?: return null
         val mode = if (!isMixMode) {
             val cat = selectedCategories.firstOrNull() ?: return null
             DeckMode.Single(cat)
@@ -46,7 +46,7 @@ data class SetupFormState(
         return MatchConfig(
             team1Name = team1Name,
             team2Name = team2Name,
-            roundsPerTeam = rounds,
+            maxPasses = passes,
             difficulty = difficulty,
             deckMode = mode
         )
@@ -58,9 +58,9 @@ data class SetupFormState(
         return buildList {
             if (team1Name.trim().isEmpty()) add(SetupValidationError.TEAM_1_BLANK)
             if (team2Name.trim().isEmpty()) add(SetupValidationError.TEAM_2_BLANK)
-            val r = roundsText.toIntOrNull()
-            if (r == null || r !in MatchConfig.MIN_ROUNDS_PER_TEAM..MatchConfig.MAX_ROUNDS_PER_TEAM) {
-                add(SetupValidationError.ROUNDS_OUT_OF_RANGE)
+            val p = maxPassesText.toIntOrNull()
+            if (p == null || p !in MatchConfig.MIN_PASSES..MatchConfig.MAX_PASSES) {
+                add(SetupValidationError.MAX_PASSES_OUT_OF_RANGE)
             }
             if (isMixMode && selectedCategories.size != 2) {
                 add(SetupValidationError.MIX_CATEGORIES_NOT_DISTINCT)
@@ -113,7 +113,7 @@ class MatchViewModel(
                 val saved = store.settingsFlow.first()
                 _uiState.update { current ->
                     val updatedSetup = current.setup.copy(
-                        roundsText = saved.roundsPerTeam.toString(),
+                        maxPassesText = saved.maxPasses.toString(),
                         difficulty = saved.difficulty
                     )
                     current.copy(
@@ -129,9 +129,9 @@ class MatchViewModel(
     fun updateTeam1Name(value: String) = updateSetup { copy(team1Name = value.take(28)) }
     fun updateTeam2Name(value: String) = updateSetup { copy(team2Name = value.take(28)) }
 
-    fun updateRoundsText(value: String) {
+    fun updateMaxPassesText(value: String) {
         val digits = value.filter { it.isDigit() }.take(2)
-        updateSetup { copy(roundsText = digits) }
+        updateSetup { copy(maxPassesText = digits) }
     }
 
     fun selectDifficulty(difficulty: Difficulty) = updateSetup { copy(difficulty = difficulty) }
@@ -185,7 +185,7 @@ class MatchViewModel(
         settingsStore?.let { store ->
             viewModelScope.launch {
                 store.saveSetupDefaults(
-                    roundsPerTeam = config.roundsPerTeam,
+                    maxPasses = config.maxPasses,
                     difficulty = config.difficulty
                 )
             }
@@ -229,20 +229,20 @@ class MatchViewModel(
             }
             val latestState = _uiState.value.matchState
             val step = engine.reduce(latestState, event)
-            applyEngineStep(step.state, step.deckReshuffled)
+            applyEngineStep(step.state)
         }
     }
 
     fun onStartHalf2() {
         flashJob?.cancel()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.StartHalf2)
-        applyEngineStep(step.state, step.deckReshuffled)
+        applyEngineStep(step.state)
     }
 
     fun onPlayAgain() {
         flashJob?.cancel()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.PlayAgain)
-        applyEngineStep(step.state, step.deckReshuffled)
+        applyEngineStep(step.state)
     }
 
     fun onReturnToSetup() {
@@ -258,17 +258,12 @@ class MatchViewModel(
         }
     }
 
-    private fun applyEngineStep(newState: MatchState, deckReshuffled: Boolean) {
+    private fun applyEngineStep(newState: MatchState) {
         _uiState.update { ui ->
             ui.copy(
                 matchState = newState,
                 flashOutcome = null,
-                nextCardToPreload = engine.peekNextCard(),
-                snackbarMessage = if (deckReshuffled) {
-                    "All cards used — deck reshuffled!"
-                } else {
-                    ui.snackbarMessage
-                }
+                nextCardToPreload = engine.peekNextCard()
             )
         }
     }

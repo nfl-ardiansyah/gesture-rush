@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.map
 private val Context.settingsDataStore by preferencesDataStore(name = "gesture_rush_settings")
 
 data class PersistedSettings(
-    val roundsPerTeam: Int = 5,
+    val maxPasses: Int = 3,
     val difficulty: Difficulty = Difficulty.EASY,
     val isMuted: Boolean = false
 )
@@ -21,7 +21,7 @@ data class PersistedSettings(
 class SettingsStore(private val context: Context) {
 
     private object Keys {
-        val ROUNDS_PER_TEAM = intPreferencesKey("rounds_per_team")
+        val MAX_PASSES = intPreferencesKey("max_passes")
         val DIFFICULTY = stringPreferencesKey("difficulty")
         val IS_MUTED = booleanPreferencesKey("is_muted")
     }
@@ -33,18 +33,18 @@ class SettingsStore(private val context: Context) {
         }.getOrDefault(Difficulty.EASY)
 
         PersistedSettings(
-            roundsPerTeam = prefs[Keys.ROUNDS_PER_TEAM] ?: 5,
+            maxPasses = (prefs[Keys.MAX_PASSES] ?: 3).coerceIn(1, 10),
             difficulty = difficulty,
             isMuted = prefs[Keys.IS_MUTED] ?: false
         )
     }
 
     suspend fun saveSetupDefaults(
-        roundsPerTeam: Int,
+        maxPasses: Int,
         difficulty: Difficulty
     ) {
         context.settingsDataStore.edit { prefs ->
-            prefs[Keys.ROUNDS_PER_TEAM] = roundsPerTeam
+            prefs[Keys.MAX_PASSES] = maxPasses
             prefs[Keys.DIFFICULTY] = difficulty.name
         }
     }
