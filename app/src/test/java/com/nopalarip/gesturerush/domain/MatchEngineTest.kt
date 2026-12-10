@@ -12,6 +12,7 @@ import com.nopalarip.gesturerush.domain.model.TeamId
 import com.nopalarip.gesturerush.domain.model.TurnOutcome
 import com.nopalarip.gesturerush.domain.model.WordCard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -32,7 +33,7 @@ class MatchEngineTest {
     }
 
     @Test
-    fun `full two-half match tracks played cards with correct and passed outcomes`() {
+    fun `direct card-to-card two-half match tracks played cards without handoff screens`() {
         val engine = MatchEngine(deckProvider = { testCards() }, random = Random(1))
         val config = MatchConfig(
             team1Name = "Eagles",
@@ -42,38 +43,33 @@ class MatchEngineTest {
             deckMode = DeckMode.Single(Category.VERB)
         )
 
-        // Start -> Half 1, Turn 1 (Team 1 guesses, Team 2 acts)
-        val h1t1 = engine.reduce(MatchState.Setup, MatchEvent.StartMatch(config)).state as MatchState.TurnHandoff
+        // StartMatch enters Half 1 Turn 1 directly
+        val h1t1 = engine.reduce(MatchState.Setup, MatchEvent.StartMatch(config)).state as MatchState.TurnActive
+        assertEquals(1, h1t1.half)
+        assertEquals(1, h1t1.turnInHalf)
         assertEquals(TeamId.TEAM_1, h1t1.guesserTeam)
-        assertEquals(TeamId.TEAM_2, h1t1.actorTeam)
 
-        // Half 1 Turn 1 -> Correct (+1 Team 1)
-        val active1 = engine.reduce(h1t1, MatchEvent.ActorReady).state as MatchState.TurnActive
-        val res1 = engine.reduce(active1, MatchEvent.MarkCorrect(active1.turnId)).state as MatchState.TurnResult
-        assertEquals(TurnOutcome.CORRECT, res1.outcome)
-        assertEquals(1, res1.scores.team1Score)
+        // Tilt UP -> immediately advances to Half 1 Turn 2 with a new card
+        val h1t2 = engine.reduce(h1t1, MatchEvent.MarkCorrect(h1t1.turnId)).state as MatchState.TurnActive
+        assertEquals(1, h1t2.half)
+        assertEquals(2, h1t2.turnInHalf)
+        assertEquals(1, h1t2.scores.team1Score)
+        assertNotEquals(h1t1.currentCard.id, h1t2.currentCard.id)
 
-        // Half 1 Turn 2 -> Pass (0 pts)
-        val h1t2 = engine.reduce(res1, MatchEvent.ProceedNext).state as MatchState.TurnHandoff
-        val active2 = engine.reduce(h1t2, MatchEvent.ActorReady).state as MatchState.TurnActive
-        val res2 = engine.reduce(active2, MatchEvent.MarkPass(active2.turnId)).state as MatchState.TurnResult
-        assertEquals(TurnOutcome.PASSED, res2.outcome)
-        assertEquals(1, res2.scores.team1Score)
-
-        // RoleSwap -> Half 2
-        val swap = engine.reduce(res2, MatchEvent.ProceedNext).state as MatchState.RoleSwap
+        // Tilt DOWN on Turn 2 -> RoleSwap
+        val swap = engine.reduce(h1t2, MatchEvent.MarkPass(h1t2.turnId)).state as MatchState.RoleSwap
         assertEquals(TeamId.TEAM_2, swap.nextGuesserTeam)
         assertEquals(TeamId.TEAM_1, swap.nextActorTeam)
 
-        val h2t1 = engine.reduce(swap, MatchEvent.StartHalf2).state as MatchState.TurnHandoff
-        val active3 = engine.reduce(h2t1, MatchEvent.ActorReady).state as MatchState.TurnActive
-        val res3 = engine.reduce(active3, MatchEvent.MarkCorrect(active3.turnId)).state as MatchState.TurnResult
+        // StartHalf2 enters Half 2 Turn 1 directly
+        val h2t1 = engine.reduce(swap, MatchEvent.StartHalf2).state as MatchState.TurnActive
+        assertEquals(2, h2t1.half)
+        assertEquals(1, h2t1.turnInHalf)
+        assertEquals(TeamId.TEAM_2, h2t1.guesserTeam)
 
-        val h2t2 = engine.reduce(res3, MatchEvent.ProceedNext).state as MatchState.TurnHandoff
-        val active4 = engine.reduce(h2t2, MatchEvent.ActorReady).state as MatchState.TurnActive
-        val res4 = engine.reduce(active4, MatchEvent.MarkCorrect(active4.turnId)).state as MatchState.TurnResult
+        val h2t2 = engine.reduce(h2t1, MatchEvent.MarkCorrect(h2t1.turnId)).state as MatchState.TurnActive
+        val summary = engine.reduce(h2t2, MatchEvent.MarkCorrect(h2t2.turnId)).state as MatchState.MatchSummary
 
-        val summary = engine.reduce(res4, MatchEvent.ProceedNext).state as MatchState.MatchSummary
         assertEquals(1, summary.scores.team1Score)
         assertEquals(2, summary.scores.team2Score)
         assertEquals(3, summary.scores.totalCorrect)
@@ -84,15 +80,14 @@ class MatchEngineTest {
     }
 
     @Test
-    fun `atomic turnId guard ignores duplicate pass after correct`() {
+    fun `atomic turnId guard ignores stale event for previous card`() {
         val engine = MatchEngine(deckProvider = { testCards() }, random = Random(5))
-        val handoff = engine.reduce(MatchState.Setup, MatchEvent.StartMatch(MatchConfig())).state
-        val active = engine.reduce(handoff, MatchEvent.ActorReady).state as MatchState.TurnActive
+        val turn1 = engine.reduce(MatchState.Setup, MatchEvent.StartMatch(MatchConfig())).state as MatchState.TurnActive
+        val turn2 = engine.reduce(turn1, MatchEvent.MarkCorrect(turn1.turnId)).state as MatchState.TurnActive
 
-        val afterCorrect = engine.reduce(active, MatchEvent.MarkCorrect(active.turnId)).state
-        assertTrue(afterCorrect is MatchState.TurnResult)
-
-        val afterStalePass = engine.reduce(afterCorrect, MatchEvent.MarkPass(active.turnId)).state
-        assertEquals(afterCorrect, afterStalePass)
+        // Stale Pass for turn1.turnId must be ignored
+        val afterStale = engine.reduce(turn2, MatchEvent.MarkPass(turn1.turnId)).state
+        assertEquals(turn2, afterStale)
+        assertTrue(afterStale is MatchState.TurnActive)
     }
 }

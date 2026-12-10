@@ -39,8 +39,6 @@ import com.nopalarip.gesturerush.ui.screens.ActiveTurnScreen
 import com.nopalarip.gesturerush.ui.screens.MatchSummaryScreen
 import com.nopalarip.gesturerush.ui.screens.RoleSwapScreen
 import com.nopalarip.gesturerush.ui.screens.SetupScreen
-import com.nopalarip.gesturerush.ui.screens.TurnHandoffScreen
-import com.nopalarip.gesturerush.ui.screens.TurnResultScreen
 import com.nopalarip.gesturerush.ui.theme.TebakGayaTheme
 
 class MainActivity : ComponentActivity() {
@@ -63,7 +61,7 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val context = LocalContext.current
 
-                // Switch between fullscreen landscape (active gameplay) and portrait (setup/handoff/results)
+                // Switch between fullscreen landscape (active gameplay) and portrait (setup/swap/summary)
                 LaunchedEffect(uiState.isLandscapeGameplay) {
                     val controller = WindowCompat.getInsetsController(window, window.decorView)
                     if (uiState.isLandscapeGameplay) {
@@ -118,21 +116,12 @@ class MainActivity : ComponentActivity() {
                             onStartMatch = viewModel::startMatch
                         )
 
-                        is MatchState.TurnHandoff -> TurnHandoffScreen(
-                            state = state,
-                            onActorReady = viewModel::onActorReady
-                        )
-
                         is MatchState.TurnActive -> ActiveTurnScreen(
                             state = state,
+                            flashOutcome = uiState.flashOutcome,
                             onMarkCorrect = viewModel::onMarkCorrect,
                             onMarkPass = viewModel::onMarkPass,
                             onRequestExit = { viewModel.setShowEndMatchDialog(true) }
-                        )
-
-                        is MatchState.TurnResult -> TurnResultScreen(
-                            state = state,
-                            onProceedNext = viewModel::onProceedNext
                         )
 
                         is MatchState.RoleSwap -> RoleSwapScreen(

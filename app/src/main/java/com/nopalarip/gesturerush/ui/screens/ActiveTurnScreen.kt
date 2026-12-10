@@ -3,6 +3,7 @@ package com.nopalarip.gesturerush.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -36,11 +38,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nopalarip.gesturerush.domain.model.MatchState
+import com.nopalarip.gesturerush.domain.model.TurnOutcome
 import com.nopalarip.gesturerush.ui.sensor.TiltGestureDetector
 
 @Composable
 fun ActiveTurnScreen(
     state: MatchState.TurnActive,
+    flashOutcome: TurnOutcome?,
     onMarkCorrect: () -> Unit,
     onMarkPass: () -> Unit,
     onRequestExit: () -> Unit
@@ -49,19 +53,24 @@ fun ActiveTurnScreen(
     val haptic = LocalHapticFeedback.current
     val currentOnCorrect = rememberUpdatedState(onMarkCorrect)
     val currentOnPass = rememberUpdatedState(onMarkPass)
+    val isFlashing = rememberUpdatedState(flashOutcome != null)
 
-    // Register accelerometer tilt gesture detector:
-    // Tilt UP = Correct, Tilt DOWN = Pass
-    DisposableEffect(state.turnId) {
+    // Keep accelerometer detector alive across cards within a half;
+    // requires returning through neutral between cards so it never double-fires.
+    DisposableEffect(state.half) {
         val detector = TiltGestureDetector(
             context = context,
             onTiltUp = {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                currentOnCorrect.value()
+                if (!isFlashing.value) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    currentOnCorrect.value()
+                }
             },
             onTiltDown = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                currentOnPass.value()
+                if (!isFlashing.value) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    currentOnPass.value()
+                }
             }
         )
         detector.start()
@@ -143,6 +152,7 @@ fun ActiveTurnScreen(
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onMarkPass()
             },
+            enabled = flashOutcome == null,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(16.dp)
@@ -161,6 +171,7 @@ fun ActiveTurnScreen(
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onMarkCorrect()
             },
+            enabled = flashOutcome == null,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
@@ -171,6 +182,35 @@ fun ActiveTurnScreen(
             ) {
                 Icon(Icons.Rounded.ArrowUpward, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text("Tilt Up: Correct")
+            }
+        }
+
+        // Brief fullscreen green/red flash when a tilt registers before next card appears
+        if (flashOutcome != null) {
+            val isCorrect = flashOutcome == TurnOutcome.CORRECT
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(if (isCorrect) Color(0xFF16A34A) else Color(0xFFDC2626)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isCorrect) Icons.Rounded.CheckCircle else Icons.Rounded.Close,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(84.dp)
+                    )
+                    Text(
+                        text = if (isCorrect) "CORRECT!" else "PASS",
+                        style = MaterialTheme.typography.displayLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
+                    )
+                }
             }
         }
     }

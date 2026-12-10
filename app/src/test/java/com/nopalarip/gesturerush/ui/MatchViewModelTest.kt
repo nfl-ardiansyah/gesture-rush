@@ -4,12 +4,12 @@ import com.nopalarip.gesturerush.domain.model.AssetType
 import com.nopalarip.gesturerush.domain.model.Category
 import com.nopalarip.gesturerush.domain.model.Difficulty
 import com.nopalarip.gesturerush.domain.model.MatchState
-import com.nopalarip.gesturerush.domain.model.TurnOutcome
 import com.nopalarip.gesturerush.domain.model.WordCard
 import com.nopalarip.gesturerush.ui.audio.NoOpSfxPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -49,42 +49,32 @@ class MatchViewModelTest {
     }
 
     @Test
-    fun `active turn switches to landscape gameplay and records tilt outcomes`() = runTest(testDispatcher) {
-        var fakeClock = 1_000L
+    fun `startMatch enters landscape directly and advances card-to-card on tilt`() = runTest(testDispatcher) {
         val vm = MatchViewModel(
             cardsForMode = { _, _ -> sampleDeck() },
             attributionsProvider = { emptyList() },
             settingsStore = null,
             sfxPlayer = NoOpSfxPlayer,
-            clockMillis = { fakeClock }
+            flashDurationMillis = 0L
         )
 
         vm.updateRoundsText("1")
         vm.startMatch()
-        assertFalse(vm.uiState.value.isLandscapeGameplay)
-
-        vm.onActorReady()
         assertTrue(vm.uiState.value.isLandscapeGameplay)
+        assertTrue(vm.uiState.value.matchState is MatchState.TurnActive)
 
-        // Tilt UP -> Correct
+        // Tilt UP -> Correct -> RoleSwap
         vm.onMarkCorrect()
+        advanceUntilIdle()
         assertFalse(vm.uiState.value.isLandscapeGameplay)
-        val res1 = vm.uiState.value.matchState as MatchState.TurnResult
-        assertEquals(TurnOutcome.CORRECT, res1.outcome)
-        assertEquals(1, res1.scores.team1Score)
+        assertTrue(vm.uiState.value.matchState is MatchState.RoleSwap)
 
-        // Role swap -> Half 2 -> Tilt DOWN -> Pass
-        vm.onProceedNext()
+        // StartHalf2 enters landscape directly -> Tilt DOWN -> Pass -> MatchSummary
         vm.onStartHalf2()
-        fakeClock += 1_000L
-        vm.onActorReady()
+        assertTrue(vm.uiState.value.isLandscapeGameplay)
         vm.onMarkPass()
-        val res2 = vm.uiState.value.matchState as MatchState.TurnResult
-        assertEquals(TurnOutcome.PASSED, res2.outcome)
-        assertEquals(0, res2.scores.team2Score)
+        advanceUntilIdle()
 
-        // Summary has both played cards
-        vm.onProceedNext()
         val summary = vm.uiState.value.matchState as MatchState.MatchSummary
         assertEquals(2, summary.playedCards.size)
         assertEquals(1, summary.scores.totalCorrect)

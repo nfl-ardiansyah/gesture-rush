@@ -48,17 +48,6 @@ data class ScoreBoard(
 sealed interface MatchState {
     data object Setup : MatchState
 
-    data class TurnHandoff(
-        val config: MatchConfig,
-        val half: Int,
-        val turnInHalf: Int,
-        val guesserTeam: TeamId,
-        val actorTeam: TeamId,
-        val scores: ScoreBoard,
-        val playedCards: List<PlayedCardRecord>,
-        val nextTurnId: Int
-    ) : MatchState
-
     data class TurnActive(
         val config: MatchConfig,
         val turnId: Int,
@@ -69,19 +58,6 @@ sealed interface MatchState {
         val scores: ScoreBoard,
         val playedCards: List<PlayedCardRecord>,
         val currentCard: WordCard
-    ) : MatchState
-
-    data class TurnResult(
-        val config: MatchConfig,
-        val half: Int,
-        val turnInHalf: Int,
-        val guesserTeam: TeamId,
-        val actorTeam: TeamId,
-        val scores: ScoreBoard,
-        val playedCards: List<PlayedCardRecord>,
-        val resolvedCard: WordCard,
-        val outcome: TurnOutcome,
-        val nextTurnId: Int
     ) : MatchState
 
     data class RoleSwap(
@@ -102,10 +78,8 @@ sealed interface MatchState {
 
 sealed interface MatchEvent {
     data class StartMatch(val config: MatchConfig) : MatchEvent
-    data object ActorReady : MatchEvent
     data class MarkCorrect(val turnId: Int) : MatchEvent
     data class MarkPass(val turnId: Int) : MatchEvent
-    data object ProceedNext : MatchEvent
     data object StartHalf2 : MatchEvent
     data object PlayAgain : MatchEvent
     data object ReturnToSetup : MatchEvent

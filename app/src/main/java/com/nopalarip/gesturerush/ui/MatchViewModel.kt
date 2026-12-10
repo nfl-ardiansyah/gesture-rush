@@ -1,6 +1,5 @@
 package com.nopalarip.gesturerush.ui
 
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -15,8 +14,11 @@ import com.nopalarip.gesturerush.domain.model.MatchConfig
 import com.nopalarip.gesturerush.domain.model.MatchEvent
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.SetupValidationError
+import com.nopalarip.gesturerush.domain.model.TurnOutcome
 import com.nopalarip.gesturerush.domain.model.WordCard
 import com.nopalarip.gesturerush.ui.audio.SfxPlayer
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,6 +73,7 @@ data class MatchUiState(
     val setup: SetupFormState = SetupFormState(),
     val availableCardCount: Int = 15,
     val matchState: MatchState = MatchState.Setup,
+    val flashOutcome: TurnOutcome? = null,
     val isMuted: Boolean = false,
     val nextCardToPreload: WordCard? = null,
     val snackbarMessage: String? = null,
@@ -87,7 +90,7 @@ class MatchViewModel(
     private val attributionsProvider: () -> List<AssetAttribution>,
     private val settingsStore: SettingsStore?,
     private val sfxPlayer: SfxPlayer,
-    private val clockMillis: () -> Long = { SystemClock.elapsedRealtime() }
+    private val flashDurationMillis: Long = DEFAULT_FLASH_MILLIS
 ) : ViewModel() {
 
     private val engine = MatchEngine(
@@ -102,7 +105,7 @@ class MatchViewModel(
     )
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
 
-    private var lastDebouncedActionMs: Long = -10_000L
+    private var flashJob: Job? = null
 
     init {
         settingsStore?.let { store ->
@@ -188,77 +191,78 @@ class MatchViewModel(
             }
         }
 
+        flashJob?.cancel()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.StartMatch(config))
         _uiState.update {
             it.copy(
                 matchState = step.state,
+                flashOutcome = null,
                 nextCardToPreload = engine.peekNextCard(),
                 showEndMatchDialog = false
             )
         }
     }
 
-    fun onActorReady() {
-        if (!passDebounce()) return
-        val step = engine.reduce(_uiState.value.matchState, MatchEvent.ActorReady)
-        applyEngineStep(step.state, step.deckReshuffled)
-    }
+    fun onMarkCorrect() = triggerOutcome(TurnOutcome.CORRECT)
 
-    fun onMarkCorrect() {
-        val active = _uiState.value.matchState as? MatchState.TurnActive ?: return
-        val step = engine.reduce(active, MatchEvent.MarkCorrect(active.turnId))
-        if (step.state is MatchState.TurnResult) {
-            sfxPlayer.playCorrect(_uiState.value.isMuted)
+    fun onMarkPass() = triggerOutcome(TurnOutcome.PASSED)
+
+    private fun triggerOutcome(outcome: TurnOutcome) {
+        val current = _uiState.value
+        val active = current.matchState as? MatchState.TurnActive ?: return
+        if (current.flashOutcome != null) return
+
+        when (outcome) {
+            TurnOutcome.CORRECT -> sfxPlayer.playCorrect(current.isMuted)
+            TurnOutcome.PASSED -> sfxPlayer.playSkip(current.isMuted)
         }
-        applyEngineStep(step.state, step.deckReshuffled)
-    }
 
-    fun onMarkPass() {
-        val active = _uiState.value.matchState as? MatchState.TurnActive ?: return
-        val step = engine.reduce(active, MatchEvent.MarkPass(active.turnId))
-        if (step.state is MatchState.TurnResult) {
-            sfxPlayer.playSkip(_uiState.value.isMuted)
+        _uiState.update { it.copy(flashOutcome = outcome) }
+        flashJob?.cancel()
+        flashJob = viewModelScope.launch {
+            if (flashDurationMillis > 0L) {
+                delay(flashDurationMillis)
+            }
+            val event = when (outcome) {
+                TurnOutcome.CORRECT -> MatchEvent.MarkCorrect(active.turnId)
+                TurnOutcome.PASSED -> MatchEvent.MarkPass(active.turnId)
+            }
+            val latestState = _uiState.value.matchState
+            val step = engine.reduce(latestState, event)
+            applyEngineStep(step.state, step.deckReshuffled)
         }
-        applyEngineStep(step.state, step.deckReshuffled)
-    }
-
-    fun onProceedNext() {
-        val step = engine.reduce(_uiState.value.matchState, MatchEvent.ProceedNext)
-        applyEngineStep(step.state, step.deckReshuffled)
     }
 
     fun onStartHalf2() {
+        flashJob?.cancel()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.StartHalf2)
         applyEngineStep(step.state, step.deckReshuffled)
     }
 
     fun onPlayAgain() {
+        flashJob?.cancel()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.PlayAgain)
         applyEngineStep(step.state, step.deckReshuffled)
     }
 
     fun onReturnToSetup() {
+        flashJob?.cancel()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.ReturnToSetup)
         _uiState.update {
             it.copy(
                 matchState = step.state,
+                flashOutcome = null,
                 showEndMatchDialog = false,
                 nextCardToPreload = null
             )
         }
     }
 
-    private fun passDebounce(): Boolean {
-        val now = clockMillis()
-        if (now - lastDebouncedActionMs < DEBOUNCE_MILLIS) return false
-        lastDebouncedActionMs = now
-        return true
-    }
-
     private fun applyEngineStep(newState: MatchState, deckReshuffled: Boolean) {
         _uiState.update { ui ->
             ui.copy(
                 matchState = newState,
+                flashOutcome = null,
                 nextCardToPreload = engine.peekNextCard(),
                 snackbarMessage = if (deckReshuffled) {
                     "All cards used — deck reshuffled!"
@@ -291,12 +295,13 @@ class MatchViewModel(
     }
 
     override fun onCleared() {
+        flashJob?.cancel()
         sfxPlayer.release()
         super.onCleared()
     }
 
     companion object {
-        const val DEBOUNCE_MILLIS = 500L
+        const val DEFAULT_FLASH_MILLIS = 600L
 
         fun factory(
             catalogRepository: CatalogRepository,
