@@ -87,21 +87,20 @@ tasks.register("verifyCatalogAssets") {
             errors += "Missing categories in catalog.json: $missing"
         }
 
-        if (cards.size != 791) {
-            errors += "Expected 791 total cards, found ${cards.size}"
+        if (cards.size < 791) {
+            errors += "Expected at least 791 total cards, found ${cards.size}"
         }
 
         for (cat in expectedCategories) {
             for (diff in expectedDifficulties) {
-                val expected = when {
-                    cat == "ALPHABET" && diff == "EASY" -> 9
-                    cat == "ALPHABET" && diff == "MEDIUM" -> 9
-                    cat == "ALPHABET" && diff == "HARD" -> 8
-                    else -> 15
-                }
                 val actual = countsByCatDiff[cat to diff] ?: 0
-                if (actual != expected) {
-                    errors += "Category $cat / $diff expected $expected cards, found $actual"
+                if (cat == "ALPHABET") {
+                    val expected = if (diff == "HARD") 8 else 9
+                    if (actual != expected) {
+                        errors += "Category $cat / $diff expected $expected cards, found $actual"
+                    }
+                } else if (actual < 15) {
+                    errors += "Category $cat / $diff expected at least 15 cards, found $actual"
                 }
             }
         }

@@ -3,247 +3,174 @@ package com.nopalarip.gesturerush.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.nopalarip.gesturerush.domain.model.MatchConfig
 import com.nopalarip.gesturerush.domain.model.MatchState
+import com.nopalarip.gesturerush.ui.sensor.TiltGestureDetector
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActiveTurnScreen(
     state: MatchState.TurnActive,
-    isMuted: Boolean,
     onMarkCorrect: () -> Unit,
-    onSkip: () -> Unit,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onToggleMute: () -> Unit
+    onMarkPass: () -> Unit,
+    onRequestExit: () -> Unit
 ) {
+    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val secondsLeft = ((state.remainingMillis + 999L) / 1_000L).toInt()
-    val isUrgent = secondsLeft in 1..5
-    val actorName = state.config.teamName(state.actorTeam)
-    val guesserName = state.config.teamName(state.guesserTeam)
+    val currentOnCorrect = rememberUpdatedState(onMarkCorrect)
+    val currentOnPass = rememberUpdatedState(onMarkPass)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = "Half ${state.half}/2 • Turn ${state.turnInHalf}/${state.config.roundsPerTeam}",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(
-                                text = "Actor: $actorName  •  Guesser: $guesserName",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = onToggleMute) {
-                            Icon(
-                                imageVector = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                                contentDescription = if (isMuted) "Unmute" else "Mute"
-                            )
-                        }
-                        IconButton(onClick = onPause) {
-                            Icon(
-                                imageVector = Icons.Rounded.Pause,
-                                contentDescription = "Pause turn"
-                            )
-                        }
-                    }
-                )
+    // Register accelerometer tilt gesture detector:
+    // Tilt UP = Correct, Tilt DOWN = Pass
+    DisposableEffect(state.turnId) {
+        val detector = TiltGestureDetector(
+            context = context,
+            onTiltUp = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                currentOnCorrect.value()
+            },
+            onTiltDown = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                currentOnPass.value()
             }
-        ) { padding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Countdown Timer Pill
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = if (isUrgent) MaterialTheme.colorScheme.errorContainer
-                    else MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = "${secondsLeft}s",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = if (isUrgent) MaterialTheme.colorScheme.onErrorContainer
-                        else MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
-                    )
-                }
+        )
+        detector.start()
+        onDispose { detector.stop() }
+    }
 
-                // Word + Illustration Card
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Text(
-                            text = "${state.currentCard.category.displayName}  •  ${state.currentCard.difficulty.displayName}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        // Fullscreen large illustration centered across the landscape viewport
+        AsyncImage(
+            model = "file:///android_asset/${state.currentCard.assetPath}",
+            contentDescription = state.currentCard.word,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxHeight(0.86f)
+                .padding(bottom = 32.dp)
+        )
 
-                        AsyncImage(
-                            model = "file:///android_asset/${state.currentCard.assetPath}",
-                            contentDescription = state.currentCard.word,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth(0.78f)
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(24.dp))
-                        )
-
-                        Text(
-                            text = state.currentCard.word,
-                            style = MaterialTheme.typography.displayMedium,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-
-                // Classroom-safe large separated action buttons
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onMarkCorrect()
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiary,
-                            contentColor = MaterialTheme.colorScheme.onTertiary
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(60.dp)
-                    ) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null)
-                        Spacer(Modifier.padding(horizontal = 4.dp))
-                        Text(
-                            text = "Correct (+1 $guesserName)",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
-
-                    FilledTonalButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSkip()
-                        },
-                        enabled = state.skipsRemaining > 0,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp)
-                    ) {
-                        Icon(Icons.Rounded.SkipNext, contentDescription = null)
-                        Spacer(Modifier.padding(horizontal = 4.dp))
-                        Text(
-                            text = "Skip Word (${state.skipsRemaining}/${MatchConfig.MAX_SKIPS_PER_TURN} left)",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
+        // Top-left circular turn counter badge
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(20.dp)
+                .size(52.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = "${state.turnInHalf}/${state.config.roundsPerTeam}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
             }
         }
 
-        // Full-screen Privacy Curtain when paused or auto-paused
-        if (state.isPaused) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.Center
+        // Top-right circular exit button
+        FilledIconButton(
+            onClick = onRequestExit,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(20.dp)
+                .size(48.dp)
+        ) {
+            Icon(Icons.Rounded.Close, contentDescription = "End match")
+        }
+
+        // Bottom-center translucent English word pill
+        Surface(
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
+            color = Color.White.copy(alpha = 0.90f),
+            tonalElevation = 2.dp,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 14.dp)
+        ) {
+            Text(
+                text = state.currentCard.word,
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp)
+            )
+        }
+
+        // Subtle fallback tap buttons in bottom corners (also act as visual gesture cues)
+        FilledTonalButton(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onMarkPass()
+            },
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.padding(32.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.VisibilityOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.height(64.dp)
-                    )
-                    Text("Turn Paused", style = MaterialTheme.typography.headlineLarge)
-                    Text(
-                        text = "Word hidden. Timer frozen at ${secondsLeft}s.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                    Button(
-                        onClick = onResume,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                        Spacer(Modifier.padding(horizontal = 4.dp))
-                        Text("Resume Turn", style = MaterialTheme.typography.titleMedium)
-                    }
-                }
+                Icon(Icons.Rounded.ArrowDownward, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("Tilt Down: Pass")
+            }
+        }
+
+        FilledTonalButton(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onMarkCorrect()
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(Icons.Rounded.ArrowUpward, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("Tilt Up: Correct")
             }
         }
     }

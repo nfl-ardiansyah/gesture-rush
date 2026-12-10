@@ -152,6 +152,56 @@
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
     },
     {
+      "id": "health_and_medicine_easy_16",
+      "word": "Flu",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "EASY",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_easy_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_easy_17",
+      "word": "Sore Throat",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "EASY",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_easy_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_easy_18",
+      "word": "Runny Nose",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "EASY",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_easy_18.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_easy_19",
+      "word": "Plaster",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "EASY",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_easy_19.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_easy_20",
+      "word": "Wound / Cut",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "EASY",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_easy_20.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
       "id": "health_and_medicine_medium_01",
       "word": "Stethoscope",
       "category": "HEALTH_AND_MEDICINE",
@@ -302,6 +352,56 @@
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
     },
     {
+      "id": "health_and_medicine_medium_16",
+      "word": "Bruised",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_medium_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_medium_17",
+      "word": "Stuffy / Blocked Nose",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_medium_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_medium_18",
+      "word": "Diarrhea",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_medium_18.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_medium_19",
+      "word": "Tablets / Pills",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_medium_19.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_medium_20",
+      "word": "Cough Syrup",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_medium_20.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
       "id": "health_and_medicine_hard_01",
       "word": "Surgeon",
       "category": "HEALTH_AND_MEDICINE",
@@ -447,6 +547,36 @@
       "category": "HEALTH_AND_MEDICINE",
       "difficulty": "HARD",
       "assetPath": "cards/health_and_medicine/health_and_medicine_hard_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_hard_16",
+      "word": "Antibiotics",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "HARD",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_hard_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_hard_17",
+      "word": "Paracetamol",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "HARD",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_hard_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "health_and_medicine_hard_18",
+      "word": "Nasal Spray",
+      "category": "HEALTH_AND_MEDICINE",
+      "difficulty": "HARD",
+      "assetPath": "cards/health_and_medicine/health_and_medicine_hard_18.webp",
       "assetType": "ILLUSTRATION",
       "license": "CC0-1.0",
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
@@ -1952,6 +2082,56 @@
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
     },
     {
+      "id": "sport_and_equipment_easy_16",
+      "word": "Football",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "EASY",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_easy_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_easy_17",
+      "word": "Ball",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "EASY",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_easy_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_easy_18",
+      "word": "Net",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "EASY",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_easy_18.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_easy_19",
+      "word": "Bat",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "EASY",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_easy_19.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_easy_20",
+      "word": "Gloves",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "EASY",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_easy_20.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
       "id": "sport_and_equipment_medium_01",
       "word": "Badminton",
       "category": "SPORT_AND_EQUIPMENT",
@@ -2097,6 +2277,66 @@
       "category": "SPORT_AND_EQUIPMENT",
       "difficulty": "MEDIUM",
       "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_medium_16",
+      "word": "Netball",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_medium_17",
+      "word": "Rugby",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_medium_18",
+      "word": "Cricket",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_18.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_medium_19",
+      "word": "Racket",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_19.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_medium_20",
+      "word": "Stick",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_20.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_medium_21",
+      "word": "Goggles",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_medium_21.webp",
       "assetType": "ILLUSTRATION",
       "license": "CC0-1.0",
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
@@ -2252,6 +2492,46 @@
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
     },
     {
+      "id": "sport_and_equipment_hard_16",
+      "word": "Club",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "HARD",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_hard_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_hard_17",
+      "word": "Shuttlecock",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "HARD",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_hard_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_hard_18",
+      "word": "Wetsuit",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "HARD",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_hard_18.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "sport_and_equipment_hard_19",
+      "word": "Board",
+      "category": "SPORT_AND_EQUIPMENT",
+      "difficulty": "HARD",
+      "assetPath": "cards/sport_and_equipment/sport_and_equipment_hard_19.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
       "id": "crime_and_criminals_easy_01",
       "word": "Thief",
       "category": "CRIME_AND_CRIMINALS",
@@ -2397,6 +2677,36 @@
       "category": "CRIME_AND_CRIMINALS",
       "difficulty": "EASY",
       "assetPath": "cards/crime_and_criminals/crime_and_criminals_easy_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_easy_16",
+      "word": "Shoplifter",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "EASY",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_easy_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_easy_17",
+      "word": "Vandal",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "EASY",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_easy_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_easy_18",
+      "word": "Bank Robber",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "EASY",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_easy_18.webp",
       "assetType": "ILLUSTRATION",
       "license": "CC0-1.0",
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
@@ -2552,6 +2862,46 @@
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
     },
     {
+      "id": "crime_and_criminals_medium_16",
+      "word": "Hacker",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_medium_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_medium_17",
+      "word": "Joyrider",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_medium_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_medium_18",
+      "word": "Mugger",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_medium_18.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_medium_19",
+      "word": "Forger",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_medium_19.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
       "id": "crime_and_criminals_hard_01",
       "word": "Alibi",
       "category": "CRIME_AND_CRIMINALS",
@@ -2697,6 +3047,36 @@
       "category": "CRIME_AND_CRIMINALS",
       "difficulty": "HARD",
       "assetPath": "cards/crime_and_criminals/crime_and_criminals_hard_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_hard_16",
+      "word": "Murderer",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "HARD",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_hard_16.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_hard_17",
+      "word": "Terrorist",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "HARD",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_hard_17.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "crime_and_criminals_hard_18",
+      "word": "Kidnapper",
+      "category": "CRIME_AND_CRIMINALS",
+      "difficulty": "HARD",
+      "assetPath": "cards/crime_and_criminals/crime_and_criminals_hard_18.webp",
       "assetType": "ILLUSTRATION",
       "license": "CC0-1.0",
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"

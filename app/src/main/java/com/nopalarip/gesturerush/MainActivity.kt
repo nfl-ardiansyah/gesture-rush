@@ -1,5 +1,6 @@
 package com.nopalarip.gesturerush
 
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -22,8 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -61,21 +63,23 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val context = LocalContext.current
 
-                // Keep screen awake strictly during active unpaused turns
-                LaunchedEffect(uiState.keepScreenOn) {
-                    if (uiState.keepScreenOn) {
+                // Switch between fullscreen landscape (active gameplay) and portrait (setup/handoff/results)
+                LaunchedEffect(uiState.isLandscapeGameplay) {
+                    val controller = WindowCompat.getInsetsController(window, window.decorView)
+                    if (uiState.isLandscapeGameplay) {
+                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        controller.systemBarsBehavior =
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        controller.hide(WindowInsetsCompat.Type.systemBars())
                         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     } else {
+                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        controller.show(WindowInsetsCompat.Type.systemBars())
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                 }
 
-                // Auto-pause and show privacy curtain if backgrounded
-                LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
-                    viewModel.onAppBackgrounded()
-                }
-
-                // Preload next card's WebP illustration for <100ms skip transitions
+                // Preload next card's WebP illustration for instant transitions
                 LaunchedEffect(uiState.nextCardToPreload?.assetPath) {
                     val path = uiState.nextCardToPreload?.assetPath ?: return@LaunchedEffect
                     val request = ImageRequest.Builder(context)
@@ -105,7 +109,6 @@ class MainActivity : ComponentActivity() {
                             isMuted = uiState.isMuted,
                             onTeam1Change = viewModel::updateTeam1Name,
                             onTeam2Change = viewModel::updateTeam2Name,
-                            onTimerChange = viewModel::updateTimerText,
                             onRoundsChange = viewModel::updateRoundsText,
                             onDifficultySelect = viewModel::selectDifficulty,
                             onMixModeChange = viewModel::setMixMode,
@@ -122,12 +125,9 @@ class MainActivity : ComponentActivity() {
 
                         is MatchState.TurnActive -> ActiveTurnScreen(
                             state = state,
-                            isMuted = uiState.isMuted,
                             onMarkCorrect = viewModel::onMarkCorrect,
-                            onSkip = viewModel::onSkip,
-                            onPause = viewModel::onPause,
-                            onResume = viewModel::onResume,
-                            onToggleMute = viewModel::toggleMute
+                            onMarkPass = viewModel::onMarkPass,
+                            onRequestExit = { viewModel.setShowEndMatchDialog(true) }
                         )
 
                         is MatchState.TurnResult -> TurnResultScreen(

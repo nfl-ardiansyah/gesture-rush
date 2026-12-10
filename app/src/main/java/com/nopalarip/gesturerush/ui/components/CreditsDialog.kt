@@ -31,7 +31,7 @@ fun CreditsDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "All 791 card illustrations and classroom sound effects are bundled locally for 100% offline use.",
+                    text = "All card illustrations and classroom sound effects are bundled locally for 100% offline use.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

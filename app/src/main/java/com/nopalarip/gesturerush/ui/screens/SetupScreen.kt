@@ -15,12 +15,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -54,7 +53,6 @@ fun SetupScreen(
     isMuted: Boolean,
     onTeam1Change: (String) -> Unit,
     onTeam2Change: (String) -> Unit,
-    onTimerChange: (String) -> Unit,
     onRoundsChange: (String) -> Unit,
     onDifficultySelect: (Difficulty) -> Unit,
     onMixModeChange: (Boolean) -> Unit,
@@ -149,7 +147,7 @@ fun SetupScreen(
                 ) {
                     Text("Teams (2 Teams)", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "Half 1: Team 1 guesses while Team 2 acts. Half 2: Roles swap.",
+                        text = "Half 1: Team 1 guesses (holds phone) while Team 2 acts. Half 2: Roles swap.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -175,56 +173,27 @@ fun SetupScreen(
                 }
             }
 
-            // Section 2: Timer & Rounds
+            // Section 2: Rounds & Tilt Controls
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Timer & Rounds", style = MaterialTheme.typography.titleMedium)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = form.timerText,
-                            onValueChange = onTimerChange,
-                            label = { Text("Seconds (10–300)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = form.roundsText,
-                            onValueChange = onRoundsChange,
-                            label = { Text("Rounds / Team (1–20)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "Quick timer:",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        listOf("30", "60", "90").forEach { preset ->
-                            AssistChip(
-                                onClick = { onTimerChange(preset) },
-                                label = { Text("${preset}s") }
-                            )
-                        }
-                    }
+                    Text("Rounds & Tilt Controls", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(
+                        value = form.roundsText,
+                        onValueChange = onRoundsChange,
+                        label = { Text("Rounds per Team (1–20)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     if (parsedRounds != null && parsedRounds in 1..20) {
                         Text(
-                            text = "Each team gets $parsedRounds guessing turns (${parsedRounds * 2} total turns). Up to 5 skips per turn.",
+                            text = "Each team plays $parsedRounds guessing turns (${parsedRounds * 2} total words). No timer — tilt UP for Correct, tilt DOWN for Pass.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

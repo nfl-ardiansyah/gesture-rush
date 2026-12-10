@@ -3,6 +3,7 @@ package com.nopalarip.gesturerush.domain.engine
 import com.nopalarip.gesturerush.domain.model.MatchConfig
 import com.nopalarip.gesturerush.domain.model.MatchEvent
 import com.nopalarip.gesturerush.domain.model.MatchState
+import com.nopalarip.gesturerush.domain.model.PlayedCardRecord
 import com.nopalarip.gesturerush.domain.model.ScoreBoard
 import com.nopalarip.gesturerush.domain.model.TeamId
 import com.nopalarip.gesturerush.domain.model.TurnOutcome
@@ -15,11 +16,12 @@ data class EngineStepResult(
 )
 
 /**
- * Deterministic state machine for Tebak Gaya's cross-team, two-half charades match.
+ * Deterministic state machine for Gesture Rush's cross-team, two-half tilt charades match.
  *
- * - Half 1 (turns 1..N): Team 1 guesses (+1 pt), Team 2 acts (holds phone).
+ * - Half 1 (turns 1..N): Team 1 guesses (+1 pt, holds phone), Team 2 acts.
  * - RoleSwap interstitial.
- * - Half 2 (turns 1..N): Team 2 guesses (+1 pt), Team 1 acts (holds phone).
+ * - Half 2 (turns 1..N): Team 2 guesses (+1 pt, holds phone), Team 1 acts.
+ * - No timer: Tilt UP = Correct (+1), Tilt DOWN = Pass (0).
  */
 class MatchEngine(
     private val deckProvider: (MatchConfig) -> List<WordCard>,
@@ -47,60 +49,17 @@ class MatchEngine(
                         guesserTeam = current.guesserTeam,
                         actorTeam = current.actorTeam,
                         scores = current.scores,
-                        currentCard = draw.card,
-                        remainingMillis = current.config.turnDurationSeconds * 1_000L,
-                        skipsRemaining = MatchConfig.MAX_SKIPS_PER_TURN,
-                        isPaused = false
+                        playedCards = current.playedCards,
+                        currentCard = draw.card
                     ),
                     deckReshuffled = draw.deckReshuffled
                 )
-            }
-        }
-
-        is MatchEvent.Skip -> {
-            if (current !is MatchState.TurnActive ||
-                current.turnId != event.turnId ||
-                current.isPaused ||
-                current.skipsRemaining <= 0
-            ) {
-                EngineStepResult(current)
-            } else {
-                val deck = requireNotNull(deckManager) { "DeckManager not initialized." }
-                val draw = deck.skipAndDraw(current.currentCard)
-                EngineStepResult(
-                    state = current.copy(
-                        currentCard = draw.card,
-                        skipsRemaining = current.skipsRemaining - 1
-                    ),
-                    deckReshuffled = draw.deckReshuffled
-                )
-            }
-        }
-
-        is MatchEvent.Pause -> {
-            if (current !is MatchState.TurnActive || current.turnId != event.turnId || current.isPaused) {
-                EngineStepResult(current)
-            } else {
-                EngineStepResult(
-                    state = current.copy(
-                        isPaused = true,
-                        remainingMillis = event.remainingMillis.coerceAtLeast(0L)
-                    )
-                )
-            }
-        }
-
-        is MatchEvent.Resume -> {
-            if (current !is MatchState.TurnActive || current.turnId != event.turnId || !current.isPaused) {
-                EngineStepResult(current)
-            } else {
-                EngineStepResult(state = current.copy(isPaused = false))
             }
         }
 
         is MatchEvent.MarkCorrect -> resolveTurn(current, event.turnId, TurnOutcome.CORRECT)
 
-        is MatchEvent.TimeUp -> resolveTurn(current, event.turnId, TurnOutcome.TIME_UP)
+        is MatchEvent.MarkPass -> resolveTurn(current, event.turnId, TurnOutcome.PASSED)
 
         MatchEvent.ProceedNext -> {
             if (current !is MatchState.TurnResult) {
@@ -116,6 +75,7 @@ class MatchEngine(
                             guesserTeam = current.guesserTeam,
                             actorTeam = current.actorTeam,
                             scores = current.scores,
+                            playedCards = current.playedCards,
                             nextTurnId = current.nextTurnId
                         )
                     )
@@ -124,6 +84,7 @@ class MatchEngine(
                         state = MatchState.RoleSwap(
                             config = current.config,
                             scores = current.scores,
+                            playedCards = current.playedCards,
                             nextGuesserTeam = TeamId.TEAM_2,
                             nextActorTeam = TeamId.TEAM_1,
                             nextTurnId = current.nextTurnId
@@ -133,7 +94,8 @@ class MatchEngine(
                     else -> EngineStepResult(
                         state = MatchState.MatchSummary(
                             config = current.config,
-                            scores = current.scores
+                            scores = current.scores,
+                            playedCards = current.playedCards
                         )
                     )
                 }
@@ -152,6 +114,7 @@ class MatchEngine(
                         guesserTeam = current.nextGuesserTeam,
                         actorTeam = current.nextActorTeam,
                         scores = current.scores,
+                        playedCards = current.playedCards,
                         nextTurnId = current.nextTurnId
                     )
                 )
@@ -184,6 +147,7 @@ class MatchEngine(
                 guesserTeam = TeamId.TEAM_1,
                 actorTeam = TeamId.TEAM_2,
                 scores = ScoreBoard(),
+                playedCards = emptyList(),
                 nextTurnId = 1
             )
         )
@@ -200,8 +164,13 @@ class MatchEngine(
         deckManager?.resolveCard(current.currentCard)
         val updatedScores = when (outcome) {
             TurnOutcome.CORRECT -> current.scores.increment(current.guesserTeam)
-            TurnOutcome.TIME_UP -> current.scores
+            TurnOutcome.PASSED -> current.scores
         }
+        val updatedHistory = current.playedCards + PlayedCardRecord(
+            card = current.currentCard,
+            guesserTeam = current.guesserTeam,
+            outcome = outcome
+        )
         return EngineStepResult(
             state = MatchState.TurnResult(
                 config = current.config,
@@ -210,6 +179,7 @@ class MatchEngine(
                 guesserTeam = current.guesserTeam,
                 actorTeam = current.actorTeam,
                 scores = updatedScores,
+                playedCards = updatedHistory,
                 resolvedCard = current.currentCard,
                 outcome = outcome,
                 nextTurnId = current.turnId + 1

@@ -68,6 +68,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Cough", "😷", ""), ("Fever", "🤒", ""), ("Sneeze", "🤧", ""),
             ("Stomachache", "🤢", ""), ("Ambulance", "🚑", ""), ("Thermometer", "🌡️", ""),
             ("Headache", "🤕", ""), ("Soap", "🧼", ""), ("Toothbrush", "🪥", ""),
+            ("Flu", "🤒", ""), ("Sore Throat", "🧣", ""), ("Runny Nose", "🤧", ""),
+            ("Plaster", "🩹", ""), ("Wound / Cut", "🩸", ""),
         ],
         "MEDIUM": [
             ("Stethoscope", "🩺", ""), ("Injection", "💉", ""), ("Wheelchair", "♿", ""),
@@ -75,6 +77,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Dentist", "🦷", ""), ("Vitamins", "💊", ""), ("Allergy", "🤧", ""),
             ("Dizzy", "😵", ""), ("Sunburn", "☀️", ""), ("Pharmacy", "🏪", ""),
             ("Eye Drops", "👁️", ""), ("Ice Pack", "🧊", ""), ("Stretcher", "🛏️", ""),
+            ("Bruised", "🟣", ""), ("Stuffy / Blocked Nose", "👃", ""), ("Diarrhea", "🚽", ""),
+            ("Tablets / Pills", "💊", ""), ("Cough Syrup", "🧴", ""),
         ],
         "HARD": [
             ("Surgeon", "🩺", ""), ("Heartbeat", "💓", ""), ("Blood Pressure", "🩸", ""),
@@ -82,6 +86,7 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Insomnia", "🌙", ""), ("Dehydration", "💧", ""), ("Concussion", "🤕", ""),
             ("Quarantine", "🏠", ""), ("Prescription", "📋", ""), ("Chiropractor", "🦴", ""),
             ("CPR", "❤️", ""), ("Anesthesia", "😴", ""), ("Optometrist", "👓", ""),
+            ("Antibiotics", "💊", ""), ("Paracetamol", "🧪", ""), ("Nasal Spray", "🧴", ""),
         ],
     },
     "JOB": {
@@ -160,6 +165,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Baseball", "⚾", ""), ("Bowling", "🎳", ""), ("Cycling", "🚴", ""),
             ("Boxing", "🥊", ""), ("Volleyball", "🏐", ""), ("Fishing", "🎣", ""),
             ("Golf", "⛳", ""), ("Whistle", "📣", ""), ("Trophy", "🏆", ""),
+            ("Football", "🏈", ""), ("Ball", "🏀", ""), ("Net", "🥅", ""),
+            ("Bat", "🏏", ""), ("Gloves", "🥊", ""),
         ],
         "MEDIUM": [
             ("Badminton", "🏸", ""), ("Table Tennis", "🏓", ""), ("Archery", "🏹", ""),
@@ -167,6 +174,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Gymnastics", "🤸", ""), ("Weightlifting", "🏋️", ""), ("Ice Skating", "⛸️", ""),
             ("Skateboarding", "🛹", ""), ("Hockey", "🏒", ""), ("Diving", "🤿", ""),
             ("Helmet", "🪖", ""), ("Stopwatch", "⏱️", ""), ("Medal", "🥇", ""),
+            ("Netball", "🏐", ""), ("Rugby", "🏉", ""), ("Cricket", "🏏", ""),
+            ("Racket", "🎾", ""), ("Stick", "🏑", ""), ("Goggles", "🥽", ""),
         ],
         "HARD": [
             ("Fencing", "🤺", ""), ("Rock Climbing", "🧗", ""), ("Kayaking", "🛶", ""),
@@ -174,6 +183,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Synchronized Swimming", "🏊", ""), ("Curling", "🥌", ""), ("Lacrosse", "🥍", ""),
             ("Hurdles", "🚧", ""), ("Snowboarding", "🏂", ""), ("Tug of War", "🪢", ""),
             ("Goalkeeper", "🧤", ""), ("Penalty Kick", "⚽", ""), ("Photo Finish", "📸", ""),
+            ("Club", "🏌️", ""), ("Shuttlecock", "🏸", ""), ("Wetsuit", "🤿", ""),
+            ("Board", "🏄", ""),
         ],
     },
     "CRIME_AND_CRIMINALS": {
@@ -183,6 +194,7 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Mask", "🎭", ""), ("Flashlight", "🔦", ""), ("Whistle", "📣", ""),
             ("Badge", "🛡️", ""), ("Footprints", "👣", ""), ("Escape", "🏃", ""),
             ("Lock", "🔒", ""), ("Key", "🔑", ""), ("Guard", "💂", ""),
+            ("Shoplifter", "🛍️", ""), ("Vandal", "🎨", ""), ("Bank Robber", "🏦", ""),
         ],
         "MEDIUM": [
             ("Detective", "🕵️", ""), ("Fingerprint", "👆", ""), ("Suspect", "🤔", ""),
@@ -190,6 +202,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Secret Code", "🔐", ""), ("Disguise", "🥸", ""), ("Pickpocket", "👛", ""),
             ("Safecracker", "🏦", ""), ("Chase", "🚓", ""), ("Wanted Poster", "📜", ""),
             ("Spy", "🕶️", ""), ("Trap", "🪤", ""), ("Treasure Map", "🗺️", ""),
+            ("Hacker", "💻", ""), ("Joyrider", "🚗", ""), ("Mugger", "🎒", ""),
+            ("Forger", "✍️", ""),
         ],
         "HARD": [
             ("Alibi", "⏰", ""), ("Verdict", "⚖️", ""), ("Evidence", "📁", ""),
@@ -197,6 +211,7 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Judge", "👩‍⚖️", ""), ("Jury", "👥", ""), ("Gavel", "🔨", ""),
             ("Testimony", "🎙️", ""), ("Surveillance", "📹", ""), ("Con Artist", "🃏", ""),
             ("Ransom Note", "✉️", ""), ("Smuggler", "📦", ""), ("Undercover", "🕵️", ""),
+            ("Murderer", "🔪", ""), ("Terrorist", "💣", ""), ("Kidnapper", "🚐", ""),
         ],
     },
     "NUMBERS": {

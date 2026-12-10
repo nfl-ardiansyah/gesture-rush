@@ -12,8 +12,14 @@ enum class TeamId {
 
 enum class TurnOutcome {
     CORRECT,
-    TIME_UP
+    PASSED
 }
+
+data class PlayedCardRecord(
+    val card: WordCard,
+    val guesserTeam: TeamId,
+    val outcome: TurnOutcome
+)
 
 data class ScoreBoard(
     val team1Score: Int = 0,
@@ -28,6 +34,8 @@ data class ScoreBoard(
         TeamId.TEAM_1 -> copy(team1Score = team1Score + 1)
         TeamId.TEAM_2 -> copy(team2Score = team2Score + 1)
     }
+
+    val totalCorrect: Int get() = team1Score + team2Score
 
     val winner: TeamId?
         get() = when {
@@ -47,6 +55,7 @@ sealed interface MatchState {
         val guesserTeam: TeamId,
         val actorTeam: TeamId,
         val scores: ScoreBoard,
+        val playedCards: List<PlayedCardRecord>,
         val nextTurnId: Int
     ) : MatchState
 
@@ -58,10 +67,8 @@ sealed interface MatchState {
         val guesserTeam: TeamId,
         val actorTeam: TeamId,
         val scores: ScoreBoard,
-        val currentCard: WordCard,
-        val remainingMillis: Long,
-        val skipsRemaining: Int,
-        val isPaused: Boolean = false
+        val playedCards: List<PlayedCardRecord>,
+        val currentCard: WordCard
     ) : MatchState
 
     data class TurnResult(
@@ -71,6 +78,7 @@ sealed interface MatchState {
         val guesserTeam: TeamId,
         val actorTeam: TeamId,
         val scores: ScoreBoard,
+        val playedCards: List<PlayedCardRecord>,
         val resolvedCard: WordCard,
         val outcome: TurnOutcome,
         val nextTurnId: Int
@@ -79,6 +87,7 @@ sealed interface MatchState {
     data class RoleSwap(
         val config: MatchConfig,
         val scores: ScoreBoard,
+        val playedCards: List<PlayedCardRecord>,
         val nextGuesserTeam: TeamId,
         val nextActorTeam: TeamId,
         val nextTurnId: Int
@@ -86,18 +95,16 @@ sealed interface MatchState {
 
     data class MatchSummary(
         val config: MatchConfig,
-        val scores: ScoreBoard
+        val scores: ScoreBoard,
+        val playedCards: List<PlayedCardRecord>
     ) : MatchState
 }
 
 sealed interface MatchEvent {
     data class StartMatch(val config: MatchConfig) : MatchEvent
     data object ActorReady : MatchEvent
-    data class Skip(val turnId: Int) : MatchEvent
-    data class Pause(val turnId: Int, val remainingMillis: Long) : MatchEvent
-    data class Resume(val turnId: Int) : MatchEvent
     data class MarkCorrect(val turnId: Int) : MatchEvent
-    data class TimeUp(val turnId: Int) : MatchEvent
+    data class MarkPass(val turnId: Int) : MatchEvent
     data object ProceedNext : MatchEvent
     data object StartHalf2 : MatchEvent
     data object PlayAgain : MatchEvent

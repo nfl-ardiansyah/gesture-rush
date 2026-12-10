@@ -26,13 +26,11 @@ class MatchConfigValidationTest {
     }
 
     @Test
-    fun `out of range timer and rounds fail validation`() {
-        val low = MatchConfig(turnDurationSeconds = 5, roundsPerTeam = 0).validate()
-        assertTrue(SetupValidationError.TIMER_OUT_OF_RANGE in low)
+    fun `out of range rounds fail validation`() {
+        val low = MatchConfig(roundsPerTeam = 0).validate()
         assertTrue(SetupValidationError.ROUNDS_OUT_OF_RANGE in low)
 
-        val high = MatchConfig(turnDurationSeconds = 301, roundsPerTeam = 21).validate()
-        assertTrue(SetupValidationError.TIMER_OUT_OF_RANGE in high)
+        val high = MatchConfig(roundsPerTeam = 21).validate()
         assertTrue(SetupValidationError.ROUNDS_OUT_OF_RANGE in high)
     }
 

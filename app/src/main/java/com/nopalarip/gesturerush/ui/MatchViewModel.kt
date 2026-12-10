@@ -17,8 +17,6 @@ import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.SetupValidationError
 import com.nopalarip.gesturerush.domain.model.WordCard
 import com.nopalarip.gesturerush.ui.audio.SfxPlayer
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,14 +27,12 @@ import kotlinx.coroutines.launch
 data class SetupFormState(
     val team1Name: String = "Team 1",
     val team2Name: String = "Team 2",
-    val timerText: String = "60",
     val roundsText: String = "5",
     val difficulty: Difficulty = Difficulty.EASY,
     val isMixMode: Boolean = false,
     val selectedCategories: List<Category> = listOf(Category.ANIMAL)
 ) {
     fun toMatchConfigOrNull(): MatchConfig? {
-        val timer = timerText.toIntOrNull() ?: return null
         val rounds = roundsText.toIntOrNull() ?: return null
         val mode = if (!isMixMode) {
             val cat = selectedCategories.firstOrNull() ?: return null
@@ -48,7 +44,6 @@ data class SetupFormState(
         return MatchConfig(
             team1Name = team1Name,
             team2Name = team2Name,
-            turnDurationSeconds = timer,
             roundsPerTeam = rounds,
             difficulty = difficulty,
             deckMode = mode
@@ -61,10 +56,6 @@ data class SetupFormState(
         return buildList {
             if (team1Name.trim().isEmpty()) add(SetupValidationError.TEAM_1_BLANK)
             if (team2Name.trim().isEmpty()) add(SetupValidationError.TEAM_2_BLANK)
-            val t = timerText.toIntOrNull()
-            if (t == null || t !in MatchConfig.MIN_TIMER_SECONDS..MatchConfig.MAX_TIMER_SECONDS) {
-                add(SetupValidationError.TIMER_OUT_OF_RANGE)
-            }
             val r = roundsText.toIntOrNull()
             if (r == null || r !in MatchConfig.MIN_ROUNDS_PER_TEAM..MatchConfig.MAX_ROUNDS_PER_TEAM) {
                 add(SetupValidationError.ROUNDS_OUT_OF_RANGE)
@@ -87,8 +78,8 @@ data class MatchUiState(
     val showCreditsDialog: Boolean = false,
     val attributions: List<AssetAttribution> = emptyList()
 ) {
-    val keepScreenOn: Boolean
-        get() = matchState is MatchState.TurnActive && !matchState.isPaused
+    val isLandscapeGameplay: Boolean
+        get() = matchState is MatchState.TurnActive
 }
 
 class MatchViewModel(
@@ -111,9 +102,6 @@ class MatchViewModel(
     )
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
 
-    private var timerJob: Job? = null
-    private var deadlineElapsedMs: Long = 0L
-    private var lastTickWholeSecond: Int = -1
     private var lastDebouncedActionMs: Long = -10_000L
 
     init {
@@ -122,7 +110,6 @@ class MatchViewModel(
                 val saved = store.settingsFlow.first()
                 _uiState.update { current ->
                     val updatedSetup = current.setup.copy(
-                        timerText = saved.turnDurationSeconds.toString(),
                         roundsText = saved.roundsPerTeam.toString(),
                         difficulty = saved.difficulty
                     )
@@ -138,11 +125,6 @@ class MatchViewModel(
 
     fun updateTeam1Name(value: String) = updateSetup { copy(team1Name = value.take(28)) }
     fun updateTeam2Name(value: String) = updateSetup { copy(team2Name = value.take(28)) }
-
-    fun updateTimerText(value: String) {
-        val digits = value.filter { it.isDigit() }.take(3)
-        updateSetup { copy(timerText = digits) }
-    }
 
     fun updateRoundsText(value: String) {
         val digits = value.filter { it.isDigit() }.take(2)
@@ -200,7 +182,6 @@ class MatchViewModel(
         settingsStore?.let { store ->
             viewModelScope.launch {
                 store.saveSetupDefaults(
-                    turnDurationSeconds = config.turnDurationSeconds,
                     roundsPerTeam = config.roundsPerTeam,
                     difficulty = config.difficulty
                 )
@@ -221,27 +202,10 @@ class MatchViewModel(
         if (!passDebounce()) return
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.ActorReady)
         applyEngineStep(step.state, step.deckReshuffled)
-        val active = step.state as? MatchState.TurnActive ?: return
-        startCountdown(active.turnId, active.remainingMillis)
-    }
-
-    fun onSkip() {
-        if (!passDebounce()) return
-        val active = _uiState.value.matchState as? MatchState.TurnActive ?: return
-        if (active.isPaused || active.skipsRemaining <= 0) return
-
-        val remainingNow = currentRemainingMillis(active)
-        val step = engine.reduce(active.copy(remainingMillis = remainingNow), MatchEvent.Skip(active.turnId))
-        if (step.state != active) {
-            sfxPlayer.playSkip(_uiState.value.isMuted)
-            applyEngineStep(step.state, step.deckReshuffled)
-        }
     }
 
     fun onMarkCorrect() {
         val active = _uiState.value.matchState as? MatchState.TurnActive ?: return
-        if (active.isPaused) return
-        stopCountdown()
         val step = engine.reduce(active, MatchEvent.MarkCorrect(active.turnId))
         if (step.state is MatchState.TurnResult) {
             sfxPlayer.playCorrect(_uiState.value.isMuted)
@@ -249,26 +213,13 @@ class MatchViewModel(
         applyEngineStep(step.state, step.deckReshuffled)
     }
 
-    fun onPause() {
+    fun onMarkPass() {
         val active = _uiState.value.matchState as? MatchState.TurnActive ?: return
-        if (active.isPaused) return
-        val remainingNow = currentRemainingMillis(active)
-        stopCountdown()
-        val step = engine.reduce(active, MatchEvent.Pause(active.turnId, remainingNow))
+        val step = engine.reduce(active, MatchEvent.MarkPass(active.turnId))
+        if (step.state is MatchState.TurnResult) {
+            sfxPlayer.playSkip(_uiState.value.isMuted)
+        }
         applyEngineStep(step.state, step.deckReshuffled)
-    }
-
-    fun onResume() {
-        val active = _uiState.value.matchState as? MatchState.TurnActive ?: return
-        if (!active.isPaused) return
-        val step = engine.reduce(active, MatchEvent.Resume(active.turnId))
-        applyEngineStep(step.state, step.deckReshuffled)
-        val resumed = step.state as? MatchState.TurnActive ?: return
-        startCountdown(resumed.turnId, resumed.remainingMillis)
-    }
-
-    fun onAppBackgrounded() {
-        onPause()
     }
 
     fun onProceedNext() {
@@ -282,13 +233,11 @@ class MatchViewModel(
     }
 
     fun onPlayAgain() {
-        stopCountdown()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.PlayAgain)
         applyEngineStep(step.state, step.deckReshuffled)
     }
 
     fun onReturnToSetup() {
-        stopCountdown()
         val step = engine.reduce(_uiState.value.matchState, MatchEvent.ReturnToSetup)
         _uiState.update {
             it.copy(
@@ -298,57 +247,6 @@ class MatchViewModel(
             )
         }
     }
-
-    private fun startCountdown(turnId: Int, durationMillis: Long) {
-        stopCountdown()
-        deadlineElapsedMs = clockMillis() + durationMillis
-        lastTickWholeSecond = ((durationMillis + 999L) / 1_000L).toInt()
-
-        timerJob = viewModelScope.launch {
-            while (true) {
-                val remaining = (deadlineElapsedMs - clockMillis()).coerceAtLeast(0L)
-                val wholeSec = ((remaining + 999L) / 1_000L).toInt()
-
-                if (wholeSec in 1..5 && wholeSec != lastTickWholeSecond) {
-                    lastTickWholeSecond = wholeSec
-                    sfxPlayer.playTick(_uiState.value.isMuted)
-                }
-
-                val current = _uiState.value.matchState
-                if (current !is MatchState.TurnActive || current.turnId != turnId || current.isPaused) {
-                    break
-                }
-
-                if (remaining <= 0L) {
-                    val step = engine.reduce(current.copy(remainingMillis = 0L), MatchEvent.TimeUp(turnId))
-                    if (step.state is MatchState.TurnResult) {
-                        sfxPlayer.playTimeUp(_uiState.value.isMuted)
-                    }
-                    applyEngineStep(step.state, step.deckReshuffled)
-                    break
-                } else {
-                    _uiState.update { ui ->
-                        val s = ui.matchState
-                        if (s is MatchState.TurnActive && s.turnId == turnId && !s.isPaused) {
-                            ui.copy(matchState = s.copy(remainingMillis = remaining))
-                        } else {
-                            ui
-                        }
-                    }
-                }
-                delay(100L)
-            }
-        }
-    }
-
-    private fun stopCountdown() {
-        timerJob?.cancel()
-        timerJob = null
-    }
-
-    private fun currentRemainingMillis(active: MatchState.TurnActive): Long =
-        if (active.isPaused) active.remainingMillis
-        else (deadlineElapsedMs - clockMillis()).coerceAtLeast(0L)
 
     private fun passDebounce(): Boolean {
         val now = clockMillis()
@@ -393,7 +291,6 @@ class MatchViewModel(
     }
 
     override fun onCleared() {
-        stopCountdown()
         sfxPlayer.release()
         super.onCleared()
     }
