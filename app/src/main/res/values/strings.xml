@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gesture Rush</string>
+    <string name="setup_title">Classroom Charades</string>
+    <string name="team_1_default">Team 1</string>
+    <string name="team_2_default">Team 2</string>
+    <string name="start_match">Start Match</string>
+    <string name="im_ready">I\'m Ready</string>
+    <string name="credits_title">Asset Credits &amp; Licenses</string>
+    <string name="end_match_title">End current match?</string>
+    <string name="end_match_body">Current scores and progress will be lost if you return to setup.</string>
+    <string name="end_match_confirm">End Match</string>
+    <string name="cancel">Cancel</string>
+</resources>
