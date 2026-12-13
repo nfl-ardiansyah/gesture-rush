@@ -13,20 +13,26 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
 import struct
+import sys
 import wave
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = ROOT / "app" / "src" / "main" / "assets"
 CARDS_DIR = ASSETS_DIR / "cards"
 RAW_DIR = ROOT / "app" / "src" / "main" / "res" / "raw"
+
+CARD_IMAGE_SIZE = 512
+WEBP_QUALITY = 82
+MAX_ASSET_BYTES = 60 * 1024
 
 FONT_EMOJI_PATH = r"C:\Windows\Fonts\seguiemj.ttf"
 FONT_BOLD_PATH = r"C:\Windows\Fonts\segoeuib.ttf"
@@ -184,7 +190,7 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Hurdles", "🚧", ""), ("Snowboarding", "🏂", ""), ("Tug of War", "🪢", ""),
             ("Goalkeeper", "🧤", ""), ("Penalty Kick", "⚽", ""), ("Photo Finish", "📸", ""),
             ("Club", "🏌️", ""), ("Shuttlecock", "🏸", ""), ("Wetsuit", "🤿", ""),
-            ("Board", "🏄", ""),
+            ("Surfboard", "🏄", ""),
         ],
     },
     "CRIME_AND_CRIMINALS": {
@@ -226,15 +232,15 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Zero", "0️⃣", "0"), ("Twenty", "🔢", "20"), ("Fifty", "🔢", "50"),
             ("One Hundred", "💯", "100"), ("First", "🥇", "1st"), ("Second", "🥈", "2nd"),
             ("Third", "🥉", "3rd"), ("Half", "🌗", "1/2"), ("Double", "✌️", "×2"),
-            ("Dozen", "🥚", "12"), ("Pair", "👟", "2×"), ("Triple", "3️⃣", "×3"),
-            ("Quarter", "🍕", "1/4"), ("Couple", "👫", "2"), ("Odd Number", "🎲", "1,3,5"),
+            ("Dozen", "🥚", "12"), ("Equals", "👟", "2×"), ("Triple", "3️⃣", "×3"),
+            ("Quarter", "🍕", "1/4"), ("Even Number", "👫", "2"), ("Odd Number", "🎲", "1,3,5"),
         ],
         "HARD": [
-            ("Countdown", "🚀", "3..2..1"), ("Century", "🏛️", "100 yrs"), ("Thousand", "🔢", "1,000"),
+            ("Countdown", "🚀", "3..2..1"), ("Hundred", "🏛️", "100 yrs"), ("Thousand", "🔢", "1,000"),
             ("Million", "💎", "1M"), ("Infinity", "♾️", "∞"), ("Fraction", "🍰", "a/b"),
-            ("Percent", "📊", "%"), ("Average", "⚖️", "AVG"), ("Equation", "🧮", "x+y"),
+            ("Percent", "📊", "%"), ("Square Root", "⚖️", "AVG"), ("Equation", "🧮", "x+y"),
             ("Multiply", "✖️", "×"), ("Divide", "➗", "÷"), ("Negative", "➖", "-1"),
-            ("Decade", "📅", "10 yrs"), ("Millennium", "⏳", "1000y"), ("Symmetry", "🦋", "↔"),
+            ("Pi", "📅", "10 yrs"), ("Addition", "⏳", "1000y"), ("Subtraction", "🦋", "↔"),
         ],
     },
     "COLORS": {
@@ -246,21 +252,21 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Silver", "🪙", "#CBD5E1"), ("Light Blue", "☁️", "#7DD3FC"), ("Dark Green", "🌲", "#166534"),
         ],
         "MEDIUM": [
-            ("Rainbow", "🌈", "PATTERN:RAINBOW"), ("Turquoise", "💎", "#14B8A6"), ("Maroon", "🍒", "#881337"),
+            ("Sky Blue", "🌈", "PATTERN:RAINBOW"), ("Turquoise", "💎", "#14B8A6"), ("Maroon", "🍒", "#881337"),
             ("Navy Blue", "⚓", "#1E3A8A"), ("Beige", "🏜️", "#D6C5A9"), ("Peach", "🍑", "#FDBA74"),
             ("Lime Green", "🍋", "#84CC16"), ("Lavender", "💐", "#C4B5FD"), ("Coral", "🪸", "#FB7185"),
             ("Teal", "🦚", "#0D9488"), ("Cream", "🍦", "#FEF3C7"), ("Magenta", "🌺", "#D946EF"),
             ("Indigo", "🌌", "#4338CA"), ("Bronze", "🥉", "#B45309"), ("Olive", "🫒", "#65A30D"),
         ],
         "HARD": [
-            ("Striped", "🦓", "PATTERN:STRIPES"), ("Polka Dot", "🐞", "PATTERN:DOTS"),
-            ("Camouflage", "🦎", "PATTERN:CAMO"), ("Checkerboard", "🏁", "PATTERN:CHECKER"),
-            ("Gradient", "🌅", "PATTERN:GRADIENT"), ("Neon", "💡", "#39FF14"),
-            ("Transparent", "🫧", "PATTERN:TRANSPARENT"), ("Metallic", "🤖", "PATTERN:METALLIC"),
-            ("Glitter", "✨", "PATTERN:GLITTER"), ("Tie-Dye", "👕", "PATTERN:RAINBOW"),
-            ("Zigzag", "⚡", "PATTERN:ZIGZAG"), ("Plaid", "🧣", "PATTERN:PLAID"),
+            ("Emerald", "🦓", "PATTERN:STRIPES"), ("Salmon", "🐞", "PATTERN:DOTS"),
+            ("Cyan", "🦎", "PATTERN:CAMO"), ("Violet", "🏁", "PATTERN:CHECKER"),
+            ("Amber", "🌅", "PATTERN:GRADIENT"), ("Mint", "💡", "#39FF14"),
+            ("Lilac", "🫧", "PATTERN:TRANSPARENT"), ("Cobalt", "🤖", "PATTERN:METALLIC"),
+            ("Apricot", "✨", "PATTERN:GLITTER"), ("Burgundy", "👕", "PATTERN:RAINBOW"),
+            ("Mustard", "⚡", "PATTERN:ZIGZAG"), ("Charcoal", "🧣", "PATTERN:PLAID"),
             ("Crimson", "🌹", "#DC143C"), ("Monochrome", "🐼", "PATTERN:MONO"),
-            ("Pastel", "🧁", "PATTERN:PASTEL"),
+            ("Ivory", "🧁", "PATTERN:PASTEL"),
         ],
     },
     "ALPHABET": {
@@ -321,8 +327,8 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
         "HARD": [
             ("Brain", "🧠", ""), ("Heart", "🫀", ""), ("Lungs", "🫁", ""),
             ("Skeleton", "🦴", ""), ("Ribcage", "🩻", ""), ("Spine", "🧘", ""),
-            ("Knuckle", "👊", ""), ("Collarbone", "👔", ""), ("Adam's Apple", "🗣️", ""),
-            ("Dimple", "😄", ""), ("Pulse", "💓", ""), ("Goosebumps", "🥶", ""),
+            ("Knuckle", "👊", ""), ("Chest", "👔", ""), ("Adam's Apple", "🗣️", ""),
+            ("Belly Button", "😄", ""), ("Fist", "💓", ""), ("Calf", "🥶", ""),
             ("Jaw", "😬", ""), ("Palm", "🖐️", ""), ("Sole", "👣", ""),
         ],
     },
@@ -454,11 +460,11 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Husband", "🤵", ""), ("Wife", "👰", ""), ("Nephew", "👦", ""),
             ("Niece", "👧", ""), ("Grandson", "👦", ""), ("Granddaughter", "👧", ""),
             ("Grandparents", "👴", ""), ("Teenager", "🧑", ""), ("Toddler", "🧒", ""),
-            ("Relatives", "👥", ""), ("Neighbor", "🏡", ""), ("Godmother", "✨", ""),
+            ("Relatives", "👥", ""), ("Stepmother", "🏡", ""), ("Stepfather", "✨", ""),
         ],
         "HARD": [
             ("Mother-in-Law", "👩", ""), ("Father-in-Law", "👨", ""), ("Stepbrother", "👦", ""),
-            ("Stepsister", "👧", ""), ("Great-Grandma", "👵", ""), ("Ancestor", "🌳", ""),
+            ("Stepsister", "👧", ""), ("Great-Grandma", "👵", ""), ("Great-Grandpa", "🌳", ""),
             ("Descendant", "🌱", ""), ("Only Child", "🧍", ""), ("Middle Child", "↔️", ""),
             ("Triplets", "👶", ""), ("Fiance", "💍", ""), ("Newlyweds", "💒", ""),
             ("Guardian", "🛡️", ""), ("Sibling Rivalry", "🤼", ""), ("Family Reunion", "🎉", ""),
@@ -725,7 +731,165 @@ def generate_sfx() -> None:
     write_wav(RAW_DIR / "sfx_skip.wav", skip_samples)
 
 
+def convert_png_to_webp(
+    src_png: Path,
+    dst_webp: Path,
+    size: int = CARD_IMAGE_SIZE,
+    quality: int = WEBP_QUALITY,
+    max_bytes: int = MAX_ASSET_BYTES,
+) -> Path:
+    """Validate a source PNG and convert it to a clean 512x512 RGB WebP on white without borders/badges."""
+    if not src_png.is_file():
+        raise FileNotFoundError(f"Source PNG not found: {src_png}")
+
+    with Image.open(src_png) as raw:
+        if raw.mode in ("RGBA", "LA") or (raw.mode == "P" and "transparency" in raw.info):
+            rgba = raw.convert("RGBA")
+            rgb = Image.new("RGB", rgba.size, (255, 255, 255))
+            rgb.paste(rgba, mask=rgba.split()[3])
+        else:
+            rgb = raw.convert("RGB")
+
+        if rgb.size != (size, size):
+            contained = ImageOps.contain(rgb, (size, size), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGB", (size, size), (255, 255, 255))
+            offset = ((size - contained.width) // 2, (size - contained.height) // 2)
+            canvas.paste(contained, offset)
+            rgb = canvas
+
+        dst_webp.parent.mkdir(parents=True, exist_ok=True)
+        q = quality
+        while True:
+            rgb.save(dst_webp, format="WEBP", quality=q, method=6)
+            if dst_webp.stat().st_size <= max_bytes or q <= 50:
+                break
+            q -= 4
+
+    size_bytes = dst_webp.stat().st_size
+    if size_bytes == 0 or size_bytes > max_bytes:
+        raise ValueError(
+            f"Converted WebP {dst_webp} size {size_bytes} bytes violates 1..{max_bytes} byte budget"
+        )
+    return dst_webp
+
+
+def validate_webp_asset(
+    webp_path: Path,
+    expected_size: Tuple[int, int] = (CARD_IMAGE_SIZE, CARD_IMAGE_SIZE),
+    max_bytes: int = MAX_ASSET_BYTES,
+) -> List[str]:
+    """Validate that a card WebP exists, fits the 60 KB budget, and is a 512x512 WebP image."""
+    errors: List[str] = []
+    if not webp_path.is_file():
+        return [f"Missing WebP asset: {webp_path}"]
+
+    file_size = webp_path.stat().st_size
+    if file_size == 0:
+        errors.append(f"Empty WebP asset (0 bytes): {webp_path}")
+    elif file_size > max_bytes:
+        errors.append(f"WebP asset exceeds {max_bytes} bytes ({file_size} bytes): {webp_path}")
+
+    try:
+        with Image.open(webp_path) as img:
+            if img.format != "WEBP":
+                errors.append(f"Expected WEBP format, got {img.format}: {webp_path}")
+            if img.size != expected_size:
+                errors.append(f"Expected {expected_size[0]}x{expected_size[1]}, got {img.size[0]}x{img.size[1]}: {webp_path}")
+    except Exception as exc:
+        errors.append(f"Unreadable WebP asset {webp_path}: {exc}")
+
+    return errors
+
+
+def convert_png_dir_to_webp(
+    src_dir: Path,
+    dst_dir: Path = CARDS_DIR,
+    quality: int = WEBP_QUALITY,
+) -> Tuple[int, int]:
+    """Convert all PNGs under src_dir to 512x512 WebP (q=82) in dst_dir and validate each output."""
+    if not src_dir.is_dir():
+        raise NotADirectoryError(f"Source directory not found: {src_dir}")
+
+    pngs = sorted(src_dir.rglob("*.png"))
+    total_bytes = 0
+    for png_path in pngs:
+        rel = png_path.relative_to(src_dir).with_suffix(".webp")
+        out_path = dst_dir / rel
+        convert_png_to_webp(png_path, out_path, size=CARD_IMAGE_SIZE, quality=quality)
+        errs = validate_webp_asset(out_path)
+        if errs:
+            raise ValueError("; ".join(errs))
+        total_bytes += out_path.stat().st_size
+    return len(pngs), total_bytes
+
+
+def validate_catalog_assets(assets_dir: Path = ASSETS_DIR) -> List[str]:
+    """Validate catalog.json and every bundled WebP card asset against verifyCatalogAssets rules."""
+    catalog_path = assets_dir / "catalog.json"
+    if not catalog_path.is_file():
+        return [f"Missing catalog.json: {catalog_path}"]
+
+    with catalog_path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    cards = data.get("cards", [])
+    errors: List[str] = []
+    referenced: set[Path] = set()
+    for card in cards:
+        rel = card.get("assetPath", "")
+        asset_path = (assets_dir / rel).resolve()
+        referenced.add(asset_path)
+        errors.extend(validate_webp_asset(asset_path))
+
+    cards_dir = assets_dir / "cards"
+    if cards_dir.is_dir():
+        for webp in cards_dir.rglob("*.webp"):
+            if webp.resolve() not in referenced:
+                errors.append(f"Orphan WebP not referenced in catalog.json: {webp.relative_to(assets_dir)}")
+
+    return errors
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Tebak Gaya offline card asset pipeline.")
+    parser.add_argument(
+        "--convert-pngs",
+        type=Path,
+        help="Convert a directory of clean PNGs to 512x512 WebP (q=82) without borders/badges.",
+    )
+    parser.add_argument(
+        "--dst-dir",
+        type=Path,
+        default=CARDS_DIR,
+        help="Destination directory for --convert-pngs (defaults to app/src/main/assets/cards).",
+    )
+    parser.add_argument(
+        "--quality",
+        type=int,
+        default=WEBP_QUALITY,
+        help=f"WebP quality for --convert-pngs (default: {WEBP_QUALITY}).",
+    )
+    parser.add_argument(
+        "--validate-assets",
+        action="store_true",
+        help="Validate catalog.json and all bundled WebP card assets (512x512, <= 60 KB).",
+    )
+    args = parser.parse_args()
+
+    if args.validate_assets:
+        errors = validate_catalog_assets()
+        if errors:
+            for err in errors[:25]:
+                print(f"ERROR: {err}", file=sys.stderr)
+            print(f"Validation failed with {len(errors)} error(s).", file=sys.stderr)
+            sys.exit(1)
+        print("All catalog WebP assets validated (512x512, <= 60 KB, no orphans).")
+        return
+
+    if args.convert_pngs is not None:
+        count, total_bytes = convert_png_dir_to_webp(args.convert_pngs, args.dst_dir, quality=args.quality)
+        print(f"Converted {count} PNG(s) to 512x512 WebP ({total_bytes / 1024:.1f} KB total) in {args.dst_dir}.")
+        return
     fonts = {
         "emoji_large": ImageFont.truetype(FONT_EMOJI_PATH, 160),
         "emoji_med": ImageFont.truetype(FONT_EMOJI_PATH, 78),

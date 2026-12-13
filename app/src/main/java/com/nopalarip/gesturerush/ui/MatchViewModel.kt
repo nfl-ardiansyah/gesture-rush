@@ -69,8 +69,14 @@ data class SetupFormState(
     }
 }
 
+enum class SetupStep {
+    CATEGORY_PICKER,
+    MATCH_CONFIG
+}
+
 data class MatchUiState(
     val setup: SetupFormState = SetupFormState(),
+    val setupStep: SetupStep = SetupStep.CATEGORY_PICKER,
     val availableCardCount: Int = 15,
     val matchState: MatchState = MatchState.Setup,
     val flashOutcome: TurnOutcome? = null,
@@ -156,6 +162,26 @@ class MatchViewModel(
             }
         }
         copy(selectedCategories = next)
+    }
+
+    fun selectCategoryInPicker(category: Category) {
+        val isMix = _uiState.value.setup.isMixMode
+        toggleCategory(category)
+        if (!isMix) {
+            _uiState.update { it.copy(setupStep = SetupStep.MATCH_CONFIG) }
+        }
+    }
+
+    fun proceedToMatchConfig() {
+        val form = _uiState.value.setup
+        val ready = if (form.isMixMode) form.selectedCategories.size == 2 else form.selectedCategories.size == 1
+        if (ready) {
+            _uiState.update { it.copy(setupStep = SetupStep.MATCH_CONFIG) }
+        }
+    }
+
+    fun backToCategoryPicker() {
+        _uiState.update { it.copy(setupStep = SetupStep.CATEGORY_PICKER) }
     }
 
     fun toggleMute() {
@@ -251,6 +277,7 @@ class MatchViewModel(
         _uiState.update {
             it.copy(
                 matchState = step.state,
+                setupStep = SetupStep.CATEGORY_PICKER,
                 flashOutcome = null,
                 showEndMatchDialog = false,
                 nextCardToPreload = null

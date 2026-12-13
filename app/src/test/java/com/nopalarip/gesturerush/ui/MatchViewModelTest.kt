@@ -83,4 +83,38 @@ class MatchViewModelTest {
         assertEquals(3, summary.scores.team2Score)
         assertEquals(5, summary.playedCards.size)
     }
+
+    @Test
+    fun `category picker advances immediately in regular mode and requires two in mix mode`() = runTest(testDispatcher) {
+        val vm = MatchViewModel(
+            cardsForMode = { _, _ -> sampleDeck() },
+            attributionsProvider = { emptyList() },
+            settingsStore = null,
+            sfxPlayer = NoOpSfxPlayer,
+            flashDurationMillis = 0L
+        )
+
+        assertEquals(SetupStep.CATEGORY_PICKER, vm.uiState.value.setupStep)
+
+        // Regular mode: tapping a category immediately moves to MATCH_CONFIG
+        vm.selectCategoryInPicker(Category.FOODS)
+        assertEquals(SetupStep.MATCH_CONFIG, vm.uiState.value.setupStep)
+        assertEquals(listOf(Category.FOODS), vm.uiState.value.setup.selectedCategories)
+
+        // Back returns to CATEGORY_PICKER
+        vm.backToCategoryPicker()
+        assertEquals(SetupStep.CATEGORY_PICKER, vm.uiState.value.setupStep)
+
+        // Mix mode: selecting 1 stays on CATEGORY_PICKER; 2 allows proceeding
+        vm.setMixMode(true)
+        vm.proceedToMatchConfig()
+        assertEquals(SetupStep.CATEGORY_PICKER, vm.uiState.value.setupStep)
+
+        vm.selectCategoryInPicker(Category.ANIMAL)
+        assertEquals(SetupStep.CATEGORY_PICKER, vm.uiState.value.setupStep)
+        assertEquals(2, vm.uiState.value.setup.selectedCategories.size)
+
+        vm.proceedToMatchConfig()
+        assertEquals(SetupStep.MATCH_CONFIG, vm.uiState.value.setupStep)
+    }
 }

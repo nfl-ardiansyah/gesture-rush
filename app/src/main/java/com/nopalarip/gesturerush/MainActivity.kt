@@ -33,9 +33,11 @@ import com.nopalarip.gesturerush.data.CatalogRepository
 import com.nopalarip.gesturerush.data.SettingsStore
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.ui.MatchViewModel
+import com.nopalarip.gesturerush.ui.SetupStep
 import com.nopalarip.gesturerush.ui.audio.SoundEffectPlayer
 import com.nopalarip.gesturerush.ui.components.CreditsDialog
 import com.nopalarip.gesturerush.ui.screens.ActiveTurnScreen
+import com.nopalarip.gesturerush.ui.screens.CategoryPickerScreen
 import com.nopalarip.gesturerush.ui.screens.MatchSummaryScreen
 import com.nopalarip.gesturerush.ui.screens.RoleSwapScreen
 import com.nopalarip.gesturerush.ui.screens.SetupScreen
@@ -93,28 +95,43 @@ class MainActivity : ComponentActivity() {
                     viewModel.consumeSnackbar()
                 }
 
-                // Guard system Back press during an active match
+                // Guard system Back press during an active match or step 2 of setup
                 val inActiveMatch = uiState.matchState !is MatchState.Setup
-                BackHandler(enabled = inActiveMatch) {
-                    viewModel.setShowEndMatchDialog(true)
+                BackHandler(enabled = inActiveMatch || uiState.setupStep == SetupStep.MATCH_CONFIG) {
+                    if (inActiveMatch) {
+                        viewModel.setShowEndMatchDialog(true)
+                    } else {
+                        viewModel.backToCategoryPicker()
+                    }
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (val state = uiState.matchState) {
-                        MatchState.Setup -> SetupScreen(
-                            form = uiState.setup,
-                            availableCardCount = uiState.availableCardCount,
-                            isMuted = uiState.isMuted,
-                            onTeam1Change = viewModel::updateTeam1Name,
-                            onTeam2Change = viewModel::updateTeam2Name,
-                            onMaxPassesChange = viewModel::updateMaxPassesText,
-                            onDifficultySelect = viewModel::selectDifficulty,
-                            onMixModeChange = viewModel::setMixMode,
-                            onCategoryToggle = viewModel::toggleCategory,
-                            onToggleMute = viewModel::toggleMute,
-                            onOpenCredits = { viewModel.setShowCreditsDialog(true) },
-                            onStartMatch = viewModel::startMatch
-                        )
+                        MatchState.Setup -> when (uiState.setupStep) {
+                            SetupStep.CATEGORY_PICKER -> CategoryPickerScreen(
+                                form = uiState.setup,
+                                isMuted = uiState.isMuted,
+                                onMixModeChange = viewModel::setMixMode,
+                                onCategoryClick = viewModel::selectCategoryInPicker,
+                                onContinueMix = viewModel::proceedToMatchConfig,
+                                onToggleMute = viewModel::toggleMute,
+                                onOpenCredits = { viewModel.setShowCreditsDialog(true) }
+                            )
+
+                            SetupStep.MATCH_CONFIG -> SetupScreen(
+                                form = uiState.setup,
+                                availableCardCount = uiState.availableCardCount,
+                                isMuted = uiState.isMuted,
+                                onBackToCategories = viewModel::backToCategoryPicker,
+                                onTeam1Change = viewModel::updateTeam1Name,
+                                onTeam2Change = viewModel::updateTeam2Name,
+                                onMaxPassesChange = viewModel::updateMaxPassesText,
+                                onDifficultySelect = viewModel::selectDifficulty,
+                                onToggleMute = viewModel::toggleMute,
+                                onOpenCredits = { viewModel.setShowCreditsDialog(true) },
+                                onStartMatch = viewModel::startMatch
+                            )
+                        }
 
                         is MatchState.TurnActive -> ActiveTurnScreen(
                             state = state,

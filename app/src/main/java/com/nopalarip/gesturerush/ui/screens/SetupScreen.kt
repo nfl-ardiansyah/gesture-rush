@@ -2,8 +2,6 @@ package com.nopalarip.gesturerush.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,17 +13,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,28 +33,27 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.nopalarip.gesturerush.domain.model.Category
 import com.nopalarip.gesturerush.domain.model.Difficulty
 import com.nopalarip.gesturerush.ui.SetupFormState
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetupScreen(
     form: SetupFormState,
     availableCardCount: Int,
     isMuted: Boolean,
+    onBackToCategories: () -> Unit,
     onTeam1Change: (String) -> Unit,
     onTeam2Change: (String) -> Unit,
     onMaxPassesChange: (String) -> Unit,
     onDifficultySelect: (Difficulty) -> Unit,
-    onMixModeChange: (Boolean) -> Unit,
-    onCategoryToggle: (Category) -> Unit,
     onToggleMute: () -> Unit,
     onOpenCredits: () -> Unit,
     onStartMatch: () -> Unit
@@ -65,15 +61,28 @@ fun SetupScreen(
     val errors = form.validationErrors()
     val canStart = errors.isEmpty() && availableCardCount > 0
     val parsedPasses = form.maxPassesText.toIntOrNull()
+    val deckLabel = if (form.isMixMode && form.selectedCategories.size == 2) {
+        "Mix: ${form.selectedCategories[0].displayName} + ${form.selectedCategories[1].displayName}"
+    } else {
+        "Regular: ${form.selectedCategories.firstOrNull()?.displayName ?: "-"}"
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = onBackToCategories) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back to categories"
+                        )
+                    }
+                },
                 title = {
                     Column {
-                        Text("Gesture Rush", style = MaterialTheme.typography.titleLarge)
+                        Text("Match Setup", style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "Offline Classroom Charades",
+                            deckLabel,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -137,6 +146,36 @@ fun SetupScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Selected Deck summary card
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = deckLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "$availableCardCount cards ready",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        )
+                    }
+                    TextButton(onClick = onBackToCategories) {
+                        Text("Change")
+                    }
+                }
+            }
+
             // Section 1: Teams
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -244,71 +283,6 @@ fun SetupScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-
-            // Section 4: Deck Mode & 18 Categories
-            ElevatedCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Categories (18)", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "$availableCardCount cards",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = !form.isMixMode,
-                            onClick = { onMixModeChange(false) },
-                            shape = SegmentedButtonDefaults.itemShape(0, 2)
-                        ) {
-                            Text("Single Category")
-                        }
-                        SegmentedButton(
-                            selected = form.isMixMode,
-                            onClick = { onMixModeChange(true) },
-                            shape = SegmentedButtonDefaults.itemShape(1, 2)
-                        ) {
-                            Text("Mix Mode (2)")
-                        }
-                    }
-                    Text(
-                        text = if (form.isMixMode) {
-                            "Pick 2 different categories to shuffle into one deck (${form.selectedCategories.size}/2 selected)."
-                        } else {
-                            "Pick 1 category for this match."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Category.entries.forEach { category ->
-                            val selected = category in form.selectedCategories
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onCategoryToggle(category) },
-                                label = { Text(category.displayName) },
-                                leadingIcon = if (selected) {
-                                    { Icon(Icons.Rounded.Check, contentDescription = null) }
-                                } else null
-                            )
-                        }
-                    }
                 }
             }
 
