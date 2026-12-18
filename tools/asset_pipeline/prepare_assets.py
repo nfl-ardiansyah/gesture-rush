@@ -754,6 +754,28 @@ def generate_sfx() -> None:
     ]
     write_wav(RAW_DIR / "sfx_skip.wav", skip_samples)
 
+    def sweep(f0: float, f1: float, dur: float, amp: float = 0.38, fade_out: float = 0.042) -> List[float]:
+        n = int(sr * dur)
+        out = []
+        phase = 0.0
+        for i in range(n):
+            t = i / sr
+            freq = f0 + (f1 - f0) * (i / max(1, n - 1))
+            phase += 2 * math.pi * freq / sr
+            env = min(1.0, t / 0.006)
+            if dur - t < fade_out:
+                env *= max(0.0, (dur - t) / fade_out)
+            out.append(amp * env * math.sin(phase))
+        return out
+
+    # UI click pop, back/close bloop, and start game chime
+    write_wav(RAW_DIR / "sfx_click.wav", sweep(390.0, 720.0, 0.068, 0.38, 0.042))
+    write_wav(RAW_DIR / "sfx_back.wav", sweep(500.0, 260.0, 0.082, 0.34, 0.052))
+    write_wav(
+        RAW_DIR / "sfx_start.wav",
+        tone(523.25, 0.075, 0.34, 0.02) + tone(659.25, 0.075, 0.38, 0.02) + tone(783.99, 0.145, 0.42, 0.06),
+    )
+
 
 def convert_png_to_webp(
     src_png: Path,

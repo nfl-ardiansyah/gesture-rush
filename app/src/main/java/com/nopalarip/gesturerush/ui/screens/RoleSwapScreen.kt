@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.nopalarip.gesturerush.domain.model.HalfEndReason
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.TeamId
+import com.nopalarip.gesturerush.ui.audio.UiSfx
 import com.nopalarip.gesturerush.ui.components.Tactile3DButton
 import com.nopalarip.gesturerush.ui.components.Tactile3DPanel
 import com.nopalarip.gesturerush.ui.theme.CoralContainer
@@ -166,6 +167,7 @@ fun RoleSwapScreen(
 
             Tactile3DButton(
                 onClick = onStartHalf2,
+                sfx = UiSfx.START,
                 faceColor = MintEmerald,
                 lipColor = MintEmeraldLip,
                 lipHeight = 6.dp,

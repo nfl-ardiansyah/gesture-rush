@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nopalarip.gesturerush.domain.model.Category
 import com.nopalarip.gesturerush.ui.SetupFormState
+import com.nopalarip.gesturerush.ui.audio.UiSfx
 import com.nopalarip.gesturerush.ui.components.ClayStickerThumb
 import com.nopalarip.gesturerush.ui.components.SurpriseRouletteOverlay
 import com.nopalarip.gesturerush.ui.components.Tactile3DButton
@@ -142,6 +143,7 @@ fun CategoryPickerScreen(
                         icon = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                         contentDescription = if (isMuted) "Unmute sound effects" else "Mute sound effects",
                         onClick = onToggleMute,
+                        sfx = UiSfx.NONE,
                         faceColor = if (isMuted) CoralContainer else WarmWhiteSurface,
                         lipColor = if (isMuted) CoralPopLip else CreamBorder,
                         iconTint = if (isMuted) CoralPop else DeepNavyInk

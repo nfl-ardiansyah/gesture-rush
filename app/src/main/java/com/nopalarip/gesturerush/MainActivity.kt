@@ -16,6 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import com.nopalarip.gesturerush.ui.MatchViewModel
 import com.nopalarip.gesturerush.ui.SetupStep
 import com.nopalarip.gesturerush.ui.audio.SoundEffectPlayer
 import com.nopalarip.gesturerush.ui.components.CreditsDialog
+import com.nopalarip.gesturerush.ui.components.LocalUiSfx
 import com.nopalarip.gesturerush.ui.screens.ActiveTurnScreen
 import com.nopalarip.gesturerush.ui.screens.CategoryPickerScreen
 import com.nopalarip.gesturerush.ui.screens.MatchSummaryScreen
@@ -107,6 +109,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                CompositionLocalProvider(LocalUiSfx provides viewModel::playUiSfx) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (val state = uiState.matchState) {
                         MatchState.Setup -> when (uiState.setupStep) {
@@ -167,6 +170,7 @@ class MainActivity : ComponentActivity() {
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 16.dp)
                     )
+                }
                 }
 
                 if (uiState.showEndMatchDialog) {

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.nopalarip.gesturerush.domain.model.Category
+import com.nopalarip.gesturerush.ui.audio.UiSfx
 import com.nopalarip.gesturerush.ui.theme.CreamCanvas
 import com.nopalarip.gesturerush.ui.theme.DeepNavyInk
 import com.nopalarip.gesturerush.ui.theme.MintEmerald
@@ -193,6 +194,7 @@ fun SurpriseRouletteOverlay(
             icon = Icons.Rounded.Close,
             contentDescription = "Close roulette",
             onClick = onDismiss,
+            sfx = UiSfx.BACK,
             faceColor = WarmWhiteSurface,
             lipColor = Color(0xFFCBD5E1),
             iconTint = DeepNavyInk,

@@ -17,6 +17,7 @@ import com.nopalarip.gesturerush.domain.model.SetupValidationError
 import com.nopalarip.gesturerush.domain.model.TurnOutcome
 import com.nopalarip.gesturerush.domain.model.WordCard
 import com.nopalarip.gesturerush.ui.audio.SfxPlayer
+import com.nopalarip.gesturerush.ui.audio.UiSfx
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -219,6 +220,16 @@ class MatchViewModel(
         sfxPlayer.playCorrect(_uiState.value.isMuted)
     }
 
+    fun playUiSfx(sfx: UiSfx) {
+        val muted = _uiState.value.isMuted
+        when (sfx) {
+            UiSfx.NONE -> Unit
+            UiSfx.CLICK -> sfxPlayer.playClick(muted)
+            UiSfx.BACK -> sfxPlayer.playBack(muted)
+            UiSfx.START -> sfxPlayer.playStart(muted)
+        }
+    }
+
     fun proceedToMatchConfig() {
         val form = _uiState.value.setup
         val ready = if (form.isMixMode) form.selectedCategories.size == 2 else form.selectedCategories.size == 1
@@ -234,6 +245,9 @@ class MatchViewModel(
     fun toggleMute() {
         val nextMuted = !_uiState.value.isMuted
         _uiState.update { it.copy(isMuted = nextMuted) }
+        if (!nextMuted) {
+            sfxPlayer.playClick(muted = false)
+        }
         settingsStore?.let { store ->
             viewModelScope.launch { store.setMuted(nextMuted) }
         }

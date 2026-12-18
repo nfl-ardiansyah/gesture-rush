@@ -45,21 +45,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nopalarip.gesturerush.domain.model.Category
+import com.nopalarip.gesturerush.ui.audio.UiSfx
 import com.nopalarip.gesturerush.ui.theme.CreamBorder
 import com.nopalarip.gesturerush.ui.theme.DeepNavyInk
 import com.nopalarip.gesturerush.ui.theme.WarmWhiteSurface
+
+val LocalUiSfx = staticCompositionLocalOf<(UiSfx) -> Unit> { {} }
 
 data class CategoryVisualSpec(
     val fill: Color,
@@ -257,6 +263,7 @@ fun Tactile3DCard(
     lipHeight: Dp = 5.dp,
     border: BorderStroke? = null,
     enabled: Boolean = true,
+    sfx: UiSfx = UiSfx.CLICK,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -268,6 +275,8 @@ fun Tactile3DCard(
         animationSpec = spring(stiffness = 700f, dampingRatio = 0.6f),
         label = "tactileOffset"
     )
+    val playSfx = LocalUiSfx.current
+    val haptic = LocalHapticFeedback.current
 
     val clickableModifier = if (onClick != null) {
         Modifier.clickable(
@@ -275,7 +284,13 @@ fun Tactile3DCard(
             indication = null,
             enabled = enabled,
             role = Role.Button,
-            onClick = onClick
+            onClick = {
+                if (sfx != UiSfx.NONE) {
+                    playSfx(sfx)
+                }
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
         )
     } else {
         Modifier
@@ -350,6 +365,7 @@ fun Tactile3DButton(
     lipHeight: Dp = 5.dp,
     enabled: Boolean = true,
     border: BorderStroke? = null,
+    sfx: UiSfx = UiSfx.CLICK,
     content: @Composable RowScope.() -> Unit
 ) {
     val resolvedFace = if (enabled) faceColor else Color(0xFFE2E8F0)
@@ -364,6 +380,7 @@ fun Tactile3DButton(
         lipHeight = lipHeight,
         border = border,
         enabled = enabled,
+        sfx = sfx,
         onClick = onClick
     ) {
         CompositionLocalProvider(LocalContentColor provides resolvedContent) {
@@ -387,7 +404,8 @@ fun TactileIconButton(
     modifier: Modifier = Modifier,
     faceColor: Color = WarmWhiteSurface,
     lipColor: Color = CreamBorder,
-    iconTint: Color = DeepNavyInk
+    iconTint: Color = DeepNavyInk,
+    sfx: UiSfx = UiSfx.CLICK
 ) {
     Tactile3DCard(
         faceColor = faceColor,
@@ -396,6 +414,7 @@ fun TactileIconButton(
         lipHeight = 4.dp,
         border = BorderStroke(1.5.dp, lipColor),
         modifier = modifier.size(48.dp),
+        sfx = sfx,
         onClick = onClick
     ) {
         Icon(

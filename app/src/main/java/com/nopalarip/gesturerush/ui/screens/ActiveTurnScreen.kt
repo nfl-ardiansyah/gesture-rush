@@ -43,6 +43,8 @@ import coil3.compose.AsyncImage
 import com.nopalarip.gesturerush.domain.model.Difficulty
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.TurnOutcome
+import com.nopalarip.gesturerush.ui.audio.UiSfx
+import com.nopalarip.gesturerush.ui.components.LocalUiSfx
 import com.nopalarip.gesturerush.ui.sensor.TiltGestureDetector
 
 @Composable
@@ -55,6 +57,7 @@ fun ActiveTurnScreen(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val playUiSfx = LocalUiSfx.current
     val currentOnCorrect = rememberUpdatedState(onMarkCorrect)
     val currentOnPass = rememberUpdatedState(onMarkPass)
     val isFlashing = rememberUpdatedState(flashOutcome != null)
@@ -197,7 +200,10 @@ fun ActiveTurnScreen(
 
         // Top-right circular exit button
         FilledIconButton(
-            onClick = onRequestExit,
+            onClick = {
+                playUiSfx(UiSfx.BACK)
+                onRequestExit()
+            },
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary

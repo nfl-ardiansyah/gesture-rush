@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.TeamId
 import com.nopalarip.gesturerush.domain.model.TurnOutcome
+import com.nopalarip.gesturerush.ui.audio.UiSfx
 import com.nopalarip.gesturerush.ui.components.ClayStickerThumb
 import com.nopalarip.gesturerush.ui.components.Tactile3DButton
 import com.nopalarip.gesturerush.ui.components.Tactile3DPanel
@@ -84,6 +85,7 @@ fun MatchSummaryScreen(
                 ) {
                     Tactile3DButton(
                         onClick = onPlayAgain,
+                        sfx = UiSfx.START,
                         faceColor = MintEmerald,
                         lipColor = MintEmeraldLip,
                         lipHeight = 5.dp,
