@@ -1,7 +1,13 @@
 package com.nopalarip.gesturerush.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +20,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -21,150 +29,164 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.Abc
-import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Checkroom
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.FamilyRestroom
-import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.LocalHospital
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Pets
-import androidx.compose.material.icons.rounded.Pin
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.SportsSoccer
-import androidx.compose.material.icons.rounded.Toys
-import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material.icons.rounded.Work
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nopalarip.gesturerush.domain.model.Category
 import com.nopalarip.gesturerush.ui.SetupFormState
+import com.nopalarip.gesturerush.ui.components.ClayStickerThumb
+import com.nopalarip.gesturerush.ui.components.SurpriseRouletteOverlay
+import com.nopalarip.gesturerush.ui.components.Tactile3DButton
+import com.nopalarip.gesturerush.ui.components.Tactile3DCard
+import com.nopalarip.gesturerush.ui.components.TactileIconButton
+import com.nopalarip.gesturerush.ui.components.visualSpec
+import com.nopalarip.gesturerush.ui.theme.CoralContainer
+import com.nopalarip.gesturerush.ui.theme.CoralPop
+import com.nopalarip.gesturerush.ui.theme.CoralPopLip
+import com.nopalarip.gesturerush.ui.theme.CreamBorder
+import com.nopalarip.gesturerush.ui.theme.CreamCanvas
+import com.nopalarip.gesturerush.ui.theme.DeepNavyInk
+import com.nopalarip.gesturerush.ui.theme.ElectricViolet
+import com.nopalarip.gesturerush.ui.theme.ElectricVioletLip
+import com.nopalarip.gesturerush.ui.theme.MintEmerald
+import com.nopalarip.gesturerush.ui.theme.MintEmeraldLip
+import com.nopalarip.gesturerush.ui.theme.SoftCreamTrack
+import com.nopalarip.gesturerush.ui.theme.SunnyAmber
+import com.nopalarip.gesturerush.ui.theme.SunnyAmberLip
+import com.nopalarip.gesturerush.ui.theme.WarmSlateInk
+import com.nopalarip.gesturerush.ui.theme.WarmWhiteSurface
 
-private data class CategoryVisual(
-    val icon: ImageVector,
-    val accent: Color
-)
-
-private fun Category.visual(): CategoryVisual = when (this) {
-    Category.HEALTH_AND_MEDICINE -> CategoryVisual(Icons.Rounded.LocalHospital, Color(0xFFEF4444))
-    Category.JOB -> CategoryVisual(Icons.Rounded.Work, Color(0xFF3B82F6))
-    Category.TRANSPORTATION -> CategoryVisual(Icons.Rounded.DirectionsCar, Color(0xFF0EA5E9))
-    Category.ANIMAL -> CategoryVisual(Icons.Rounded.Pets, Color(0xFF10B981))
-    Category.SPORT_AND_EQUIPMENT -> CategoryVisual(Icons.Rounded.SportsSoccer, Color(0xFFF97316))
-    Category.CRIME_AND_CRIMINALS -> CategoryVisual(Icons.Rounded.Gavel, Color(0xFF64748B))
-    Category.NUMBERS -> CategoryVisual(Icons.Rounded.Pin, Color(0xFF8B5CF6))
-    Category.COLORS -> CategoryVisual(Icons.Rounded.Palette, Color(0xFFEC4899))
-    Category.ALPHABET -> CategoryVisual(Icons.Rounded.Abc, Color(0xFF6366F1))
-    Category.SEASON_AND_WEATHER -> CategoryVisual(Icons.Rounded.WbSunny, Color(0xFFF59E0B))
-    Category.BODY_PARTS -> CategoryVisual(Icons.Rounded.AccessibilityNew, Color(0xFF14B8A6))
-    Category.TOYS -> CategoryVisual(Icons.Rounded.Toys, Color(0xFFE11D48))
-    Category.OBJECTS_IN_SCHOOL -> CategoryVisual(Icons.Rounded.School, Color(0xFF2563EB))
-    Category.PLACES -> CategoryVisual(Icons.Rounded.Place, Color(0xFF059669))
-    Category.FOODS -> CategoryVisual(Icons.Rounded.Restaurant, Color(0xFFEA580C))
-    Category.CLOTHES -> CategoryVisual(Icons.Rounded.Checkroom, Color(0xFFA855F7))
-    Category.FAMILY_MEMBERS -> CategoryVisual(Icons.Rounded.FamilyRestroom, Color(0xFF0D9488))
-    Category.VERB -> CategoryVisual(Icons.AutoMirrored.Rounded.DirectionsRun, Color(0xFF4F46E5))
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryPickerScreen(
     form: SetupFormState,
+    categoryCardCounts: Map<Category, Int>,
     isMuted: Boolean,
     onMixModeChange: (Boolean) -> Unit,
     onCategoryClick: (Category) -> Unit,
+    onSurpriseMe: () -> Unit,
+    onRollSurprise: (Boolean) -> List<Category> = { mix ->
+        if (mix) Category.entries.shuffled().take(2) else listOf(Category.entries.random())
+    },
+    onConfirmSurprise: (List<Category>) -> Unit = {},
+    onRouletteTick: () -> Unit = {},
+    onRouletteReveal: () -> Unit = {},
     onContinueMix: () -> Unit,
     onToggleMute: () -> Unit,
     onOpenCredits: () -> Unit
 ) {
     val mixReady = form.isMixMode && form.selectedCategories.size == 2
+    var rouletteTargets by remember { mutableStateOf<List<Category>?>(null) }
+    var spinToken by remember { mutableIntStateOf(0) }
+    val showRoulette = rouletteTargets != null
+    val backgroundBlur by animateDpAsState(
+        targetValue = if (showRoulette) 12.dp else 0.dp,
+        animationSpec = tween(durationMillis = 220),
+        label = "homeBlur"
+    )
 
-    Scaffold(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = CreamCanvas,
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(backgroundBlur),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Gesture Rush", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            "Pick a Category",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onToggleMute) {
-                        Icon(
-                            imageVector = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                            contentDescription = if (isMuted) "Unmute sound effects" else "Mute sound effects"
-                        )
-                    }
-                    IconButton(onClick = onOpenCredits) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "Asset credits and licenses"
-                        )
-                    }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(CreamCanvas)
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Gesture Rush",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = DeepNavyInk
+                    )
+                    Text(
+                        text = "Pick a Deck & Act It Out!",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = ElectricViolet
+                    )
                 }
-            )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TactileIconButton(
+                        icon = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                        contentDescription = if (isMuted) "Unmute sound effects" else "Mute sound effects",
+                        onClick = onToggleMute,
+                        faceColor = if (isMuted) CoralContainer else WarmWhiteSurface,
+                        lipColor = if (isMuted) CoralPopLip else CreamBorder,
+                        iconTint = if (isMuted) CoralPop else DeepNavyInk
+                    )
+                    TactileIconButton(
+                        icon = Icons.Outlined.Info,
+                        contentDescription = "Asset credits and licenses",
+                        onClick = onOpenCredits
+                    )
+                }
+            }
         },
         bottomBar = {
             if (form.isMixMode) {
-                Surface(tonalElevation = 3.dp) {
+                Surface(
+                    color = CreamCanvas,
+                    tonalElevation = 0.dp
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        Button(
+                        Tactile3DButton(
                             onClick = onContinueMix,
                             enabled = mixReady,
+                            faceColor = MintEmerald,
+                            lipColor = MintEmeraldLip,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp)
+                                .height(58.dp)
                         ) {
                             Text(
                                 text = if (mixReady) {
-                                    "Continue (${form.selectedCategories[0].displayName} + ${form.selectedCategories[1].displayName})"
+                                    "Continue: ${form.selectedCategories[0].displayName} + ${form.selectedCategories[1].displayName}"
                                 } else {
-                                    "Select 2 Categories (${form.selectedCategories.size}/2)"
+                                    "Pick 2 Decks (${form.selectedCategories.size}/2)"
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.labelLarge
                             )
                             if (mixReady) {
-                                Spacer(Modifier.padding(horizontal = 4.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
                             }
                         }
@@ -178,137 +200,290 @@ fun CategoryPickerScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            // Tactile 3D Mode Switcher (Regular vs Mix 2)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !form.isMixMode,
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(SoftCreamTrack)
+                        .padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Tactile3DButton(
                         onClick = { onMixModeChange(false) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2)
+                        faceColor = if (!form.isMixMode) ElectricViolet else WarmWhiteSurface,
+                        lipColor = if (!form.isMixMode) ElectricVioletLip else CreamBorder,
+                        contentColor = if (!form.isMixMode) Color.White else WarmSlateInk,
+                        shape = RoundedCornerShape(16.dp),
+                        lipHeight = 4.dp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
                     ) {
-                        Text("Regular Mode")
+                        Icon(Icons.Rounded.Style, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Regular", style = MaterialTheme.typography.titleSmall)
                     }
-                    SegmentedButton(
-                        selected = form.isMixMode,
+                    Tactile3DButton(
                         onClick = { onMixModeChange(true) },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2)
+                        faceColor = if (form.isMixMode) SunnyAmber else WarmWhiteSurface,
+                        lipColor = if (form.isMixMode) SunnyAmberLip else CreamBorder,
+                        contentColor = if (form.isMixMode) Color(0xFF451A03) else WarmSlateInk,
+                        shape = RoundedCornerShape(16.dp),
+                        lipHeight = 4.dp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
                     ) {
-                        Text("Mix Mode (2)")
+                        Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Mix Mode (2)", style = MaterialTheme.typography.titleSmall)
                     }
                 }
+
                 Text(
                     text = if (form.isMixMode) {
-                        "Pick 2 categories to shuffle into one deck (${form.selectedCategories.size}/2 selected)."
+                        "Pick 2 decks to shuffle together (${form.selectedCategories.size}/2 selected)."
                     } else {
-                        "Tap any category card to set up your match."
+                        "19 decks • Tap any tile to start setting up your match."
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = WarmSlateInk,
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
 
+            // 20-tile Tactile 3D Grid (19 Categories + 1 Surprise Me! randomizer tile)
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 152.dp),
+                columns = GridCells.Adaptive(minSize = 156.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(Category.entries, key = { it.name }) { category ->
                     val selectedIndex = form.selectedCategories.indexOf(category)
                     val isSelected = selectedIndex >= 0
-                    CategoryGridCard(
+                    val count = categoryCardCounts[category] ?: if (category == Category.ALPHABET) 26 else 45
+                    CategoryGridTile(
                         category = category,
-                        isSelected = isSelected,
-                        showSelectionBadge = form.isMixMode && isSelected,
+                        cardCount = count,
+                        isSelected = isSelected && form.isMixMode,
+                        selectionOrder = if (form.isMixMode && isSelected) selectedIndex + 1 else null,
                         onClick = { onCategoryClick(category) }
                     )
                 }
+
+                item(key = "SURPRISE_ME") {
+                    SurpriseMeTile(
+                        isMixMode = form.isMixMode,
+                        onClick = {
+                            rouletteTargets = onRollSurprise(form.isMixMode)
+                            spinToken++
+                        }
+                    )
+                }
+            }
+        }
+        }
+
+        AnimatedVisibility(
+            visible = showRoulette,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(160))
+        ) {
+            rouletteTargets?.let { targets ->
+                SurpriseRouletteOverlay(
+                    targets = targets,
+                    isMixMode = form.isMixMode,
+                    categoryCardCounts = categoryCardCounts,
+                    spinToken = spinToken,
+                    onTick = onRouletteTick,
+                    onReveal = onRouletteReveal,
+                    onConfirm = { picked ->
+                        rouletteTargets = null
+                        onConfirmSurprise(picked)
+                    },
+                    onSpinAgain = {
+                        rouletteTargets = onRollSurprise(form.isMixMode)
+                        spinToken++
+                    },
+                    onDismiss = { rouletteTargets = null }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CategoryGridCard(
+private fun CategoryGridTile(
     category: Category,
+    cardCount: Int,
     isSelected: Boolean,
-    showSelectionBadge: Boolean,
+    selectionOrder: Int?,
     onClick: () -> Unit
 ) {
-    val visual = category.visual()
-    val containerColor = if (isSelected) {
-        visual.accent.copy(alpha = 0.16f)
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val borderColor = if (isSelected) {
-        visual.accent
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    }
+    val spec = category.visualSpec()
+    val tileBorder = if (isSelected) BorderStroke(3.dp, DeepNavyInk) else null
 
-    OutlinedCard(
+    Tactile3DCard(
+        faceColor = spec.fill,
+        lipColor = if (isSelected) DeepNavyInk else spec.lip,
+        shape = RoundedCornerShape(22.dp),
+        lipHeight = 6.dp,
+        border = tileBorder,
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = containerColor),
-        border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
-            .height(116.dp)
+            .height(148.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                ClayStickerThumb(
+                    assetPath = spec.previewAssetPath,
+                    contentDescription = category.displayName,
+                    size = 62.dp,
+                    cornerRadius = 18.dp,
+                    borderColor = Color.White
+                )
+
+                if (selectionOrder != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(DeepNavyInk)
+                            .border(2.dp, Color.White, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = "Selected $selectionOrder",
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(spec.badgeFill)
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = "$cardCount",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = spec.badgeInk
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = category.displayName,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = spec.ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SurpriseMeTile(
+    isMixMode: Boolean,
+    onClick: () -> Unit
+) {
+    Tactile3DCard(
+        faceColor = Color(0xFFFF6B9E),
+        lipColor = Color(0xFFBE185D),
+        shape = RoundedCornerShape(22.dp),
+        lipHeight = 6.dp,
+        border = BorderStroke(2.dp, Color.White.copy(alpha = 0.65f)),
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(148.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(14.dp)
-        ) {
-            if (showSelectionBadge) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(visual.accent),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = "Selected",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color(0xFFFF6B9E), Color(0xFFF59E0B))
                     )
-                }
-            }
-
+                )
+                .padding(12.dp)
+        ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(visual.accent.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
                 ) {
-                    Icon(
-                        imageVector = visual.icon,
-                        contentDescription = null,
-                        tint = visual.accent,
-                        modifier = Modifier.size(24.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(62.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Casino,
+                            contentDescription = null,
+                            tint = Color(0xFFDB2777),
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black.copy(alpha = 0.22f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = if (isMixMode) "2x" else "1x",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "Surprise Me!",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (isMixMode) "Random 2 Decks" else "Random Deck",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.92f)
                     )
                 }
-                Text(
-                    text = category.displayName,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }

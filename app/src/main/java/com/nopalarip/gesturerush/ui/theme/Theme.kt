@@ -1,63 +1,43 @@
 package com.nopalarip.gesturerush.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
-private val LightColors = lightColorScheme(
-    primary = IndigoPrimary,
-    onPrimary = IndigoOnPrimary,
-    primaryContainer = IndigoContainer,
-    onPrimaryContainer = IndigoOnContainer,
-    secondary = AmberSecondary,
-    onSecondary = AmberOnSecondary,
+private val PlayfulLightColors = lightColorScheme(
+    primary = ElectricViolet,
+    onPrimary = Color.White,
+    primaryContainer = VioletContainer,
+    onPrimaryContainer = DeepNavyInk,
+    secondary = SunnyAmber,
+    onSecondary = Color.White,
     secondaryContainer = AmberContainer,
-    onSecondaryContainer = AmberOnContainer,
-    tertiary = EmeraldTertiary,
-    onTertiary = EmeraldOnTertiary,
-    tertiaryContainer = EmeraldContainer,
-    onTertiaryContainer = EmeraldOnContainer,
+    onSecondaryContainer = AmberInk,
+    tertiary = MintEmerald,
+    onTertiary = Color.White,
+    tertiaryContainer = MintContainer,
+    onTertiaryContainer = MintInk,
     error = ErrorRed,
+    onError = Color.White,
     errorContainer = ErrorContainer,
     onErrorContainer = OnErrorContainer,
-    background = SurfaceLight,
-    surface = SurfaceLight,
-    surfaceVariant = SurfaceContainerLight,
-    onBackground = OnSurfaceLight,
-    onSurface = OnSurfaceLight,
-    onSurfaceVariant = OnSurfaceVariantLight
-)
-
-private val DarkColors = darkColorScheme(
-    primary = IndigoPrimaryDark,
-    onPrimary = IndigoOnPrimaryDark,
-    primaryContainer = IndigoContainerDark,
-    onPrimaryContainer = IndigoOnContainerDark,
-    secondary = AmberSecondaryDark,
-    onSecondary = AmberOnSecondaryDark,
-    secondaryContainer = AmberContainerDark,
-    onSecondaryContainer = AmberOnContainerDark,
-    tertiary = EmeraldTertiaryDark,
-    onTertiary = EmeraldOnTertiaryDark,
-    tertiaryContainer = EmeraldContainerDark,
-    onTertiaryContainer = EmeraldOnContainerDark,
-    background = SurfaceDark,
-    surface = SurfaceDark,
-    surfaceVariant = SurfaceContainerDark,
-    onBackground = OnSurfaceDark,
-    onSurface = OnSurfaceDark,
-    onSurfaceVariant = OnSurfaceVariantDark
+    background = CreamCanvas,
+    surface = CreamCanvas,
+    surfaceVariant = WarmWhiteSurface,
+    outline = CreamBorder,
+    outlineVariant = CreamBorder,
+    onBackground = DeepNavyInk,
+    onSurface = DeepNavyInk,
+    onSurfaceVariant = WarmSlateInk
 )
 
 @Composable
 fun TebakGayaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = PlayfulLightColors,
         typography = TebakGayaTypography,
         content = content
     )

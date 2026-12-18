@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 data class SetupFormState(
     val team1Name: String = "Team 1",
@@ -85,7 +86,8 @@ data class MatchUiState(
     val snackbarMessage: String? = null,
     val showEndMatchDialog: Boolean = false,
     val showCreditsDialog: Boolean = false,
-    val attributions: List<AssetAttribution> = emptyList()
+    val attributions: List<AssetAttribution> = emptyList(),
+    val categoryCardCounts: Map<Category, Int> = emptyMap()
 ) {
     val isLandscapeGameplay: Boolean
         get() = matchState is MatchState.TurnActive
@@ -96,7 +98,8 @@ class MatchViewModel(
     private val attributionsProvider: () -> List<AssetAttribution>,
     private val settingsStore: SettingsStore?,
     private val sfxPlayer: SfxPlayer,
-    private val flashDurationMillis: Long = DEFAULT_FLASH_MILLIS
+    private val flashDurationMillis: Long = DEFAULT_FLASH_MILLIS,
+    private val categoryTotalsProvider: () -> Map<Category, Int> = { emptyMap() }
 ) : ViewModel() {
 
     private val engine = MatchEngine(
@@ -106,7 +109,8 @@ class MatchViewModel(
     private val _uiState = MutableStateFlow(
         MatchUiState(
             availableCardCount = computeCardCount(SetupFormState()),
-            attributions = attributionsProvider()
+            attributions = attributionsProvider(),
+            categoryCardCounts = categoryTotalsProvider()
         )
     )
     val uiState: StateFlow<MatchUiState> = _uiState.asStateFlow()
@@ -170,6 +174,49 @@ class MatchViewModel(
         if (!isMix) {
             _uiState.update { it.copy(setupStep = SetupStep.MATCH_CONFIG) }
         }
+    }
+
+    fun pickSurpriseCategories(random: Random = Random.Default) {
+        val current = _uiState.value.setup
+        if (!current.isMixMode) {
+            val picked = rollSurpriseTargets(isMixMode = false, random = random).first()
+            updateSetup { copy(selectedCategories = listOf(picked)) }
+            _uiState.update { it.copy(setupStep = SetupStep.MATCH_CONFIG) }
+        } else {
+            val pickedPair = rollSurpriseTargets(isMixMode = true, random = random)
+            updateSetup { copy(selectedCategories = pickedPair) }
+        }
+    }
+
+    fun rollSurpriseTargets(
+        isMixMode: Boolean = _uiState.value.setup.isMixMode,
+        random: Random = Random.Default
+    ): List<Category> {
+        val currentSelected = _uiState.value.setup.selectedCategories
+        return if (!isMixMode) {
+            val pool = Category.entries.filterNot { it in currentSelected }
+                .ifEmpty { Category.entries }
+            listOf(pool.random(random))
+        } else {
+            Category.entries.shuffled(random).take(2)
+        }
+    }
+
+    fun applySurpriseResult(categories: List<Category>) {
+        if (categories.isEmpty()) return
+        val isMix = _uiState.value.setup.isMixMode
+        val validSelection = if (isMix) categories.distinct().take(2) else categories.take(1)
+        if ((isMix && validSelection.size != 2) || (!isMix && validSelection.size != 1)) return
+        updateSetup { copy(selectedCategories = validSelection) }
+        _uiState.update { it.copy(setupStep = SetupStep.MATCH_CONFIG) }
+    }
+
+    fun playRouletteTick() {
+        sfxPlayer.playTick(_uiState.value.isMuted)
+    }
+
+    fun playRouletteReveal() {
+        sfxPlayer.playCorrect(_uiState.value.isMuted)
     }
 
     fun proceedToMatchConfig() {
@@ -336,7 +383,8 @@ class MatchViewModel(
                     cardsForMode = catalogRepository::cardsFor,
                     attributionsProvider = catalogRepository::attributions,
                     settingsStore = settingsStore,
-                    sfxPlayer = sfxPlayer
+                    sfxPlayer = sfxPlayer,
+                    categoryTotalsProvider = catalogRepository::totalCardsByCategory
                 ) as T
             }
         }

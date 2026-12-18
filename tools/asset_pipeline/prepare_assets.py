@@ -58,6 +58,7 @@ CATEGORY_THEMES: Dict[str, Tuple[Tuple[int, int, int], Tuple[int, int, int], Tup
     "CLOTHES": ((245, 243, 255), (221, 214, 254), (124, 58, 237)),
     "FAMILY_MEMBERS": ((253, 242, 248), (251, 207, 232), (190, 24, 93)),
     "VERB": ((240, 249, 255), (186, 230, 253), (2, 132, 199)),
+    "HOBBY": ((254, 243, 199), (253, 230, 138), (217, 119, 6)),
 }
 
 CATEGORY_SLUGS: Dict[str, str] = {k: k.lower() for k in CATEGORY_THEMES}
@@ -491,6 +492,29 @@ CATALOG_DATA: Dict[str, Dict[str, List[Tuple[str, str, str]]]] = {
             ("Hibernate", "🐻", ""), ("Investigate", "🔍", ""), ("Celebrate", "🎉", ""),
             ("Apologize", "🙇", ""), ("Hesitate", "🤔", ""), ("Balance", "⚖️", ""),
             ("Evaporate", "💨", ""), ("Teleport", "✨", ""), ("Photobomb", "📸", ""),
+        ],
+    },
+    "HOBBY": {
+        "EASY": [
+            ("Playing Guitar", "🎸", ""), ("Playing Piano", "🎹", ""), ("Drawing", "✏️", ""),
+            ("Gardening", "🌱", ""), ("Camping", "⛺", ""), ("Baking", "🧁", ""),
+            ("Photography", "📷", ""), ("Video Gaming", "🎮", ""), ("Hiking", "🥾", ""),
+            ("Collecting Coins", "🪙", ""), ("Listening to Music", "🎧", ""), ("Watching Movies", "🎬", ""),
+            ("Picnicking", "🧺", ""), ("Coloring", "🖍️", ""), ("Building Sandcastles", "🏰", ""),
+        ],
+        "MEDIUM": [
+            ("Knitting", "🧶", ""), ("Pottery", "🏺", ""), ("Stargazing", "🔭", ""),
+            ("Birdwatching", "🐦", ""), ("Playing Violin", "🎻", ""), ("Playing Saxophone", "🎷", ""),
+            ("Magic Tricks", "🎩", ""), ("Scrapbooking", "📒", ""), ("Yoga", "🧘", ""),
+            ("Karaoke", "🎤", ""), ("Collecting Stamps", "✉️", ""), ("Sewing", "🧵", ""),
+            ("Woodworking", "🪚", ""), ("Flower Arranging", "💐", ""), ("Bracelet Making", "📿", ""),
+        ],
+        "HARD": [
+            ("Calligraphy", "✒️", ""), ("Cosplay", "🦸", ""), ("Stand-Up Comedy", "🎙️", ""),
+            ("Vlogging", "📹", ""), ("DJing", "🎧", ""), ("Beatboxing", "🎵", ""),
+            ("Playing Drums", "🥁", ""), ("Toy Collecting", "🤖", ""), ("Coffee Brewing", "☕", ""),
+            ("Cinematography", "🎥", ""), ("Bonsai Trimming", "🌳", ""), ("Model Kit Building", "🧩", ""),
+            ("Comic Drawing", "📚", ""), ("Speedcubing", "🧊", ""), ("Podcasting", "🎙️", ""),
         ],
     },
 }

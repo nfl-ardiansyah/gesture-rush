@@ -75,6 +75,8 @@ class MainActivity : ComponentActivity() {
                     } else {
                         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                         controller.show(WindowInsetsCompat.Type.systemBars())
+                        controller.isAppearanceLightStatusBars = true
+                        controller.isAppearanceLightNavigationBars = true
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                 }
@@ -110,9 +112,15 @@ class MainActivity : ComponentActivity() {
                         MatchState.Setup -> when (uiState.setupStep) {
                             SetupStep.CATEGORY_PICKER -> CategoryPickerScreen(
                                 form = uiState.setup,
+                                categoryCardCounts = uiState.categoryCardCounts,
                                 isMuted = uiState.isMuted,
                                 onMixModeChange = viewModel::setMixMode,
                                 onCategoryClick = viewModel::selectCategoryInPicker,
+                                onSurpriseMe = viewModel::pickSurpriseCategories,
+                                onRollSurprise = { isMix -> viewModel.rollSurpriseTargets(isMix) },
+                                onConfirmSurprise = viewModel::applySurpriseResult,
+                                onRouletteTick = viewModel::playRouletteTick,
+                                onRouletteReveal = viewModel::playRouletteReveal,
                                 onContinueMix = viewModel::proceedToMatchConfig,
                                 onToggleMute = viewModel::toggleMute,
                                 onOpenCredits = { viewModel.setShowCreditsDialog(true) }

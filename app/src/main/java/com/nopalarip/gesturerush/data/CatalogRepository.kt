@@ -68,6 +68,9 @@ class CatalogRepository(
     fun cardCountFor(deckMode: DeckMode, difficulty: Difficulty): Int =
         cardsFor(deckMode, difficulty).size
 
+    fun totalCardsByCategory(): Map<Category, Int> =
+        allCards.groupingBy { it.category }.eachCount()
+
     fun attributions(): List<AssetAttribution> = allCards
         .groupBy { it.license to it.attribution }
         .map { (key, list) ->

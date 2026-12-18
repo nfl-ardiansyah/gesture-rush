@@ -8290,6 +8290,456 @@
       "assetType": "ILLUSTRATION",
       "license": "CC0-1.0",
       "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_01",
+      "word": "Playing Guitar",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_01.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_02",
+      "word": "Playing Piano",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_02.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_03",
+      "word": "Drawing",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_03.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_04",
+      "word": "Gardening",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_04.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_05",
+      "word": "Camping",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_05.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_06",
+      "word": "Baking",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_06.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_07",
+      "word": "Photography",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_07.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_08",
+      "word": "Video Gaming",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_08.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_09",
+      "word": "Hiking",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_09.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_10",
+      "word": "Collecting Coins",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_10.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_11",
+      "word": "Listening to Music",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_11.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_12",
+      "word": "Watching Movies",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_12.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_13",
+      "word": "Picnicking",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_13.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_14",
+      "word": "Coloring",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_14.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_easy_15",
+      "word": "Building Sandcastles",
+      "category": "HOBBY",
+      "difficulty": "EASY",
+      "assetPath": "cards/hobby/hobby_easy_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_01",
+      "word": "Knitting",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_01.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_02",
+      "word": "Pottery",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_02.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_03",
+      "word": "Stargazing",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_03.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_04",
+      "word": "Birdwatching",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_04.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_05",
+      "word": "Playing Violin",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_05.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_06",
+      "word": "Playing Saxophone",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_06.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_07",
+      "word": "Magic Tricks",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_07.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_08",
+      "word": "Scrapbooking",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_08.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_09",
+      "word": "Yoga",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_09.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_10",
+      "word": "Karaoke",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_10.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_11",
+      "word": "Collecting Stamps",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_11.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_12",
+      "word": "Sewing",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_12.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_13",
+      "word": "Woodworking",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_13.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_14",
+      "word": "Flower Arranging",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_14.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_medium_15",
+      "word": "Bracelet Making",
+      "category": "HOBBY",
+      "difficulty": "MEDIUM",
+      "assetPath": "cards/hobby/hobby_medium_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_01",
+      "word": "Calligraphy",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_01.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_02",
+      "word": "Cosplay",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_02.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_03",
+      "word": "Stand-Up Comedy",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_03.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_04",
+      "word": "Vlogging",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_04.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_05",
+      "word": "DJing",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_05.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_06",
+      "word": "Beatboxing",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_06.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_07",
+      "word": "Playing Drums",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_07.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_08",
+      "word": "Toy Collecting",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_08.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_09",
+      "word": "Coffee Brewing",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_09.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_10",
+      "word": "Cinematography",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_10.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_11",
+      "word": "Bonsai Trimming",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_11.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_12",
+      "word": "Model Kit Building",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_12.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_13",
+      "word": "Comic Drawing",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_13.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_14",
+      "word": "Speedcubing",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_14.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
+    },
+    {
+      "id": "hobby_hard_15",
+      "word": "Podcasting",
+      "category": "HOBBY",
+      "difficulty": "HARD",
+      "assetPath": "cards/hobby/hobby_hard_15.webp",
+      "assetType": "ILLUSTRATION",
+      "license": "CC0-1.0",
+      "attribution": "Tebak Gaya Offline Illustrated Card Set (Generated Vector & Pictogram Assets)"
     }
   ]
 }

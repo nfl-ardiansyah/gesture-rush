@@ -21,5 +21,6 @@ enum class Category(
     FOODS("Foods", "foods"),
     CLOTHES("Clothes", "clothes"),
     FAMILY_MEMBERS("Family Members", "family_members"),
-    VERB("Verb", "verb")
+    VERB("Verb", "verb"),
+    HOBBY("Hobby", "hobby")
 }

@@ -2,7 +2,7 @@ import groovy.json.JsonSlurper
 
 tasks.register("verifyCatalogAssets") {
     group = "verification"
-    description = "Validates catalog.json and all 791 bundled WebP card assets for count, integrity, size budgets, and license attribution."
+    description = "Validates catalog.json and all 874 bundled WebP card assets for count, integrity, size budgets, and license attribution."
 
     val assetsDir = layout.projectDirectory.dir("src/main/assets").asFile
     val catalogFile = File(assetsDir, "catalog.json")
@@ -27,7 +27,7 @@ tasks.register("verifyCatalogAssets") {
             "SPORT_AND_EQUIPMENT", "CRIME_AND_CRIMINALS", "NUMBERS", "COLORS",
             "ALPHABET", "SEASON_AND_WEATHER", "BODY_PARTS", "TOYS",
             "OBJECTS_IN_SCHOOL", "PLACES", "FOODS", "CLOTHES",
-            "FAMILY_MEMBERS", "VERB"
+            "FAMILY_MEMBERS", "VERB", "HOBBY"
         )
         val expectedDifficulties = setOf("EASY", "MEDIUM", "HARD")
 
@@ -87,8 +87,8 @@ tasks.register("verifyCatalogAssets") {
             errors += "Missing categories in catalog.json: $missing"
         }
 
-        if (cards.size < 791) {
-            errors += "Expected at least 791 total cards, found ${cards.size}"
+        if (cards.size < 874) {
+            errors += "Expected at least 874 total cards, found ${cards.size}"
         }
 
         for (cat in expectedCategories) {

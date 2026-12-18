@@ -117,4 +117,60 @@ class MatchViewModelTest {
         vm.proceedToMatchConfig()
         assertEquals(SetupStep.MATCH_CONFIG, vm.uiState.value.setupStep)
     }
+
+    @Test
+    fun `surprise me picks hobby or random category in regular mode and two distinct in mix mode`() = runTest(testDispatcher) {
+        val vm = MatchViewModel(
+            cardsForMode = { _, _ -> sampleDeck() },
+            attributionsProvider = { emptyList() },
+            settingsStore = null,
+            sfxPlayer = NoOpSfxPlayer,
+            flashDurationMillis = 0L,
+            categoryTotalsProvider = { mapOf(Category.HOBBY to 45) }
+        )
+
+        assertEquals(45, vm.uiState.value.categoryCardCounts[Category.HOBBY])
+
+        // Regular mode: selects 1 random category and advances directly to MATCH_CONFIG
+        vm.pickSurpriseCategories(kotlin.random.Random(42))
+        assertEquals(SetupStep.MATCH_CONFIG, vm.uiState.value.setupStep)
+        assertEquals(1, vm.uiState.value.setup.selectedCategories.size)
+
+        // Mix mode: selects 2 distinct categories and stays on CATEGORY_PICKER
+        vm.backToCategoryPicker()
+        vm.setMixMode(true)
+        vm.pickSurpriseCategories(kotlin.random.Random(7))
+        assertEquals(SetupStep.CATEGORY_PICKER, vm.uiState.value.setupStep)
+        val mixSelection = vm.uiState.value.setup.selectedCategories
+        assertEquals(2, mixSelection.size)
+        assertEquals(2, mixSelection.toSet().size)
+    }
+
+    @Test
+    fun `rollSurpriseTargets and applySurpriseResult support roulette confirmation flow`() = runTest(testDispatcher) {
+        val vm = MatchViewModel(
+            cardsForMode = { _, _ -> sampleDeck() },
+            attributionsProvider = { emptyList() },
+            settingsStore = null,
+            sfxPlayer = NoOpSfxPlayer,
+            flashDurationMillis = 0L
+        )
+
+        // Regular mode roll + confirm
+        val singleRoll = vm.rollSurpriseTargets(isMixMode = false, random = kotlin.random.Random(11))
+        assertEquals(1, singleRoll.size)
+        vm.applySurpriseResult(singleRoll)
+        assertEquals(SetupStep.MATCH_CONFIG, vm.uiState.value.setupStep)
+        assertEquals(singleRoll, vm.uiState.value.setup.selectedCategories)
+
+        // Mix mode roll + confirm
+        vm.backToCategoryPicker()
+        vm.setMixMode(true)
+        val mixRoll = vm.rollSurpriseTargets(isMixMode = true, random = kotlin.random.Random(22))
+        assertEquals(2, mixRoll.size)
+        assertEquals(2, mixRoll.toSet().size)
+        vm.applySurpriseResult(mixRoll)
+        assertEquals(SetupStep.MATCH_CONFIG, vm.uiState.value.setupStep)
+        assertEquals(mixRoll, vm.uiState.value.setup.selectedCategories)
+    }
 }

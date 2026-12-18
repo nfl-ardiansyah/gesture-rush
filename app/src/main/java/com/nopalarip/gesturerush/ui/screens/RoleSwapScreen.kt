@@ -1,16 +1,23 @@
 package com.nopalarip.gesturerush.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -18,11 +25,29 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nopalarip.gesturerush.domain.model.HalfEndReason
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.domain.model.TeamId
+import com.nopalarip.gesturerush.ui.components.Tactile3DButton
+import com.nopalarip.gesturerush.ui.components.Tactile3DPanel
+import com.nopalarip.gesturerush.ui.theme.CoralContainer
+import com.nopalarip.gesturerush.ui.theme.CoralInk
+import com.nopalarip.gesturerush.ui.theme.CoralPop
+import com.nopalarip.gesturerush.ui.theme.CreamCanvas
+import com.nopalarip.gesturerush.ui.theme.DeepNavyInk
+import com.nopalarip.gesturerush.ui.theme.MintEmerald
+import com.nopalarip.gesturerush.ui.theme.MintEmeraldLip
+import com.nopalarip.gesturerush.ui.theme.SkyContainer
+import com.nopalarip.gesturerush.ui.theme.SkyInk
+import com.nopalarip.gesturerush.ui.theme.SkyPop
+import com.nopalarip.gesturerush.ui.theme.SunnyAmber
+import com.nopalarip.gesturerush.ui.theme.SunnyAmberLip
+import com.nopalarip.gesturerush.ui.theme.WarmSlateInk
 
 @Composable
 fun RoleSwapScreen(
@@ -36,12 +61,13 @@ fun RoleSwapScreen(
         HalfEndReason.OUT_OF_LIVES -> "Out of passes (${state.config.maxPasses}/${state.config.maxPasses})! Fresh shuffled deck ready for Half 2."
     }
 
-    Scaffold { padding ->
+    Scaffold(containerColor = CreamCanvas) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp),
+                .navigationBarsPadding()
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -57,56 +83,102 @@ fun RoleSwapScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.SwapHoriz,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.height(72.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(82.dp)
+                        .clip(CircleShape)
+                        .background(SunnyAmber),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SwapHoriz,
+                        contentDescription = null,
+                        tint = Color(0xFF451A03),
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
                 Text(
                     text = "Half 1 Complete!\nSwap Roles",
                     style = MaterialTheme.typography.headlineLarge,
+                    color = DeepNavyInk,
                     textAlign = TextAlign.Center
                 )
                 Text(
                     text = reasonText,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = WarmSlateInk,
                     textAlign = TextAlign.Center
                 )
-                ElevatedCard(
+
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Tactile3DPanel(
+                        faceColor = CoralContainer,
+                        lipColor = CoralPop,
+                        shape = RoundedCornerShape(20.dp),
+                        lipHeight = 4.dp,
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text(
-                            text = "NOW ACTING: $nextActor",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Text(
-                            text = "NOW GUESSING (HOLD PHONE • +1 POINT): $nextGuesser",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text("NOW ACTING", style = MaterialTheme.typography.labelSmall, color = CoralInk)
+                            Text(
+                                text = nextActor,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = CoralInk,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+
+                    Tactile3DPanel(
+                        faceColor = SkyContainer,
+                        lipColor = SkyPop,
+                        shape = RoundedCornerShape(20.dp),
+                        lipHeight = 4.dp,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text("HOLD PHONE (+1)", style = MaterialTheme.typography.labelSmall, color = SkyInk)
+                            Text(
+                                text = nextGuesser,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = SkyInk,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
 
-            Button(
+            Tactile3DButton(
                 onClick = onStartHalf2,
+                faceColor = MintEmerald,
+                lipColor = MintEmeraldLip,
+                lipHeight = 6.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp)
             ) {
-                Text("Start Half 2", style = MaterialTheme.typography.titleMedium)
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "Start Half 2",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
             }
         }
     }

@@ -2,46 +2,41 @@ package com.nopalarip.gesturerush.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val IndigoPrimary = Color(0xFF4338CA)
-val IndigoOnPrimary = Color(0xFFFFFFFF)
-val IndigoContainer = Color(0xFFE0E7FF)
-val IndigoOnContainer = Color(0xFF1E1B4B)
+// Bright Playful Daylight Canvas
+val CreamCanvas = Color(0xFFFFFBF2)
+val WarmWhiteSurface = Color(0xFFFFFFFF)
+val SoftCreamTrack = Color(0xFFF3ECE0)
+val CreamBorder = Color(0xFFE7DEC8)
 
-val AmberSecondary = Color(0xFFD97706)
-val AmberOnSecondary = Color(0xFFFFFFFF)
+// High-Contrast Inks
+val DeepNavyInk = Color(0xFF1E1B4B)
+val WarmSlateInk = Color(0xFF57534E)
+
+// Vibrant Party-Game Accents (Face + Darker 3D Bottom Lip)
+val ElectricViolet = Color(0xFF7C3AED)
+val ElectricVioletLip = Color(0xFF5B21B6)
+val VioletContainer = Color(0xFFEDE9FE)
+
+val SunnyAmber = Color(0xFFF59E0B)
+val SunnyAmberLip = Color(0xFFB45309)
 val AmberContainer = Color(0xFFFEF3C7)
-val AmberOnContainer = Color(0xFF451A03)
+val AmberInk = Color(0xFF78350F)
 
-val EmeraldTertiary = Color(0xFF059669)
-val EmeraldOnTertiary = Color(0xFFFFFFFF)
-val EmeraldContainer = Color(0xFFD1FAE5)
-val EmeraldOnContainer = Color(0xFF022C22)
+val MintEmerald = Color(0xFF10B981)
+val MintEmeraldLip = Color(0xFF047857)
+val MintContainer = Color(0xFFD1FAE5)
+val MintInk = Color(0xFF065F46)
+
+val CoralPop = Color(0xFFF43F5E)
+val CoralPopLip = Color(0xFFBE123C)
+val CoralContainer = Color(0xFFFFE4E6)
+val CoralInk = Color(0xFF9F1239)
+
+val SkyPop = Color(0xFF0EA5E9)
+val SkyPopLip = Color(0xFF0369A1)
+val SkyContainer = Color(0xFFE0F2FE)
+val SkyInk = Color(0xFF075985)
 
 val ErrorRed = Color(0xFFDC2626)
 val ErrorContainer = Color(0xFFFEE2E2)
 val OnErrorContainer = Color(0xFF7F1D1D)
-
-val SurfaceLight = Color(0xFFF8FAFC)
-val SurfaceContainerLight = Color(0xFFFFFFFF)
-val OnSurfaceLight = Color(0xFF0F172A)
-val OnSurfaceVariantLight = Color(0xFF475569)
-
-val IndigoPrimaryDark = Color(0xFFA5B4FC)
-val IndigoOnPrimaryDark = Color(0xFF1E1B4B)
-val IndigoContainerDark = Color(0xFF312E81)
-val IndigoOnContainerDark = Color(0xFFE0E7FF)
-
-val AmberSecondaryDark = Color(0xFFFCD34D)
-val AmberOnSecondaryDark = Color(0xFF451A03)
-val AmberContainerDark = Color(0xFF78350F)
-val AmberOnContainerDark = Color(0xFFFEF3C7)
-
-val EmeraldTertiaryDark = Color(0xFF6EE7B7)
-val EmeraldOnTertiaryDark = Color(0xFF022C22)
-val EmeraldContainerDark = Color(0xFF065F46)
-val EmeraldOnContainerDark = Color(0xFFD1FAE5)
-
-val SurfaceDark = Color(0xFF0F172A)
-val SurfaceContainerDark = Color(0xFF1E293B)
-val OnSurfaceDark = Color(0xFFF8FAFC)
-val OnSurfaceVariantDark = Color(0xFFCBD5E1)
