@@ -17,9 +17,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -35,6 +41,7 @@ import com.nopalarip.gesturerush.data.SettingsStore
 import com.nopalarip.gesturerush.domain.model.MatchState
 import com.nopalarip.gesturerush.ui.MatchViewModel
 import com.nopalarip.gesturerush.ui.SetupStep
+import com.nopalarip.gesturerush.ui.audio.LobbyMusicPlayer
 import com.nopalarip.gesturerush.ui.audio.SoundEffectPlayer
 import com.nopalarip.gesturerush.ui.components.CreditsDialog
 import com.nopalarip.gesturerush.ui.components.LocalUiSfx
@@ -64,6 +71,30 @@ class MainActivity : ComponentActivity() {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 val snackbarHostState = remember { SnackbarHostState() }
                 val context = LocalContext.current
+                val lifecycleOwner = LocalLifecycleOwner.current
+                val lobbyMusic = remember { LobbyMusicPlayer(applicationContext) }
+                var isAppResumed by remember { mutableStateOf(true) }
+
+                DisposableEffect(lifecycleOwner) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        when (event) {
+                            Lifecycle.Event.ON_RESUME -> isAppResumed = true
+                            Lifecycle.Event.ON_PAUSE -> isAppResumed = false
+                            else -> Unit
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose {
+                        lifecycleOwner.lifecycle.removeObserver(observer)
+                        lobbyMusic.release()
+                    }
+                }
+
+                // Play casual playful BGM only while on Home/Setup before a match starts
+                LaunchedEffect(uiState.matchState, uiState.isMuted, isAppResumed) {
+                    val shouldPlayBgm = uiState.matchState is MatchState.Setup && !uiState.isMuted && isAppResumed
+                    lobbyMusic.update(shouldPlayBgm)
+                }
 
                 // Switch between fullscreen landscape (active gameplay) and portrait (setup/swap/summary)
                 LaunchedEffect(uiState.isLandscapeGameplay) {

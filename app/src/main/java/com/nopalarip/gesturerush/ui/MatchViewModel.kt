@@ -217,7 +217,7 @@ class MatchViewModel(
     }
 
     fun playRouletteReveal() {
-        sfxPlayer.playCorrect(_uiState.value.isMuted)
+        sfxPlayer.playReveal(_uiState.value.isMuted)
     }
 
     fun playUiSfx(sfx: UiSfx) {

@@ -20,12 +20,13 @@ interface SfxPlayer {
     fun playClick(muted: Boolean)
     fun playBack(muted: Boolean)
     fun playStart(muted: Boolean)
+    fun playReveal(muted: Boolean)
     fun release()
 }
 
 class SoundEffectPlayer(context: Context) : SfxPlayer {
     private val soundPool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(6)
+        .setMaxStreams(7)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -41,6 +42,7 @@ class SoundEffectPlayer(context: Context) : SfxPlayer {
     private val clickId = soundPool.load(context, R.raw.sfx_click, 1)
     private val backId = soundPool.load(context, R.raw.sfx_back, 1)
     private val startId = soundPool.load(context, R.raw.sfx_start, 1)
+    private val revealId = soundPool.load(context, R.raw.sfx_reveal, 1)
 
     override fun playTick(muted: Boolean) {
         if (!muted) soundPool.play(tickId, 0.8f, 0.8f, 1, 0, 1.0f)
@@ -59,15 +61,19 @@ class SoundEffectPlayer(context: Context) : SfxPlayer {
     }
 
     override fun playClick(muted: Boolean) {
-        if (!muted) soundPool.play(clickId, 0.65f, 0.65f, 1, 0, 1.0f)
+        if (!muted) soundPool.play(clickId, 0.88f, 0.88f, 1, 0, 1.0f)
     }
 
     override fun playBack(muted: Boolean) {
-        if (!muted) soundPool.play(backId, 0.65f, 0.65f, 1, 0, 1.0f)
+        if (!muted) soundPool.play(backId, 0.78f, 0.78f, 1, 0, 1.0f)
     }
 
     override fun playStart(muted: Boolean) {
-        if (!muted) soundPool.play(startId, 0.85f, 0.85f, 1, 0, 1.0f)
+        if (!muted) soundPool.play(startId, 0.90f, 0.90f, 1, 0, 1.0f)
+    }
+
+    override fun playReveal(muted: Boolean) {
+        if (!muted) soundPool.play(revealId, 1.0f, 1.0f, 1, 0, 1.0f)
     }
 
     override fun release() {
@@ -83,5 +89,6 @@ object NoOpSfxPlayer : SfxPlayer {
     override fun playClick(muted: Boolean) = Unit
     override fun playBack(muted: Boolean) = Unit
     override fun playStart(muted: Boolean) = Unit
+    override fun playReveal(muted: Boolean) = Unit
     override fun release() = Unit
 }
