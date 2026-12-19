@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left Actor Silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,43a8.5,8.5 0 1,1 0,17a8.5,8.5 0 1,1 0,-17z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,62c0,-4 6,-6 13,-6s13,2 13,6v18c0,2.5 -2,4 -4.5,4h-3.5l-2,-7h-6l-2,7h-3.5c-2.5,0 -4.5,-1.5 -4.5,-4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,53l8,10l-4,4l-8,-10zM54,53l-8,10l4,4l8,-10z" />
+    <!-- Right Guesser Silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M71,43a8.5,8.5 0 1,1 0,17a8.5,8.5 0 1,1 0,-17z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58,62c0,-4 6,-6 13,-6s13,2 13,6v18c0,2.5 -2,4 -4.5,4h-3.5l-2,-7h-6l-2,7h-3.5c-2.5,0 -4.5,-1.5 -4.5,-4z" />
+    <!-- Thought Bubble -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,21c-4,0 -7,3 -7,6.5c0,3.5 3,6.5 7,6.5h22c4,0 7,-3 7,-6.5c0,-3.5 -3,-6.5 -7,-6.5c-1.5,-3 -4.5,-5 -8,-5c-2.5,0 -5,1 -6.5,2.8c-1.5,-0.5 -3,-0.5 -4.5,0.2z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58,37.5a2.2,2.2 0 1,1 0,4.4a2.2,2.2 0 1,1 0,-4.4z" />
+</vector>

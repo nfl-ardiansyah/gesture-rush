@@ -8,6 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -50,6 +53,7 @@ import com.nopalarip.gesturerush.ui.screens.CategoryPickerScreen
 import com.nopalarip.gesturerush.ui.screens.MatchSummaryScreen
 import com.nopalarip.gesturerush.ui.screens.RoleSwapScreen
 import com.nopalarip.gesturerush.ui.screens.SetupScreen
+import com.nopalarip.gesturerush.ui.screens.SplashScreen
 import com.nopalarip.gesturerush.ui.theme.TebakGayaTheme
 
 class MainActivity : ComponentActivity() {
@@ -74,6 +78,7 @@ class MainActivity : ComponentActivity() {
                 val lifecycleOwner = LocalLifecycleOwner.current
                 val lobbyMusic = remember { LobbyMusicPlayer(applicationContext) }
                 var isAppResumed by remember { mutableStateOf(true) }
+                var showSplash by remember { mutableStateOf(true) }
 
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
@@ -90,14 +95,14 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Play casual playful BGM only while on Home/Setup before a match starts
-                LaunchedEffect(uiState.matchState, uiState.isMuted, isAppResumed) {
-                    val shouldPlayBgm = uiState.matchState is MatchState.Setup && !uiState.isMuted && isAppResumed
+                // Play casual playful BGM only while on Home/Setup after splash finishes
+                LaunchedEffect(uiState.matchState, uiState.isMuted, isAppResumed, showSplash) {
+                    val shouldPlayBgm = uiState.matchState is MatchState.Setup && !uiState.isMuted && isAppResumed && !showSplash
                     lobbyMusic.update(shouldPlayBgm)
                 }
 
-                // Switch between fullscreen landscape (active gameplay) and portrait (setup/swap/summary)
-                LaunchedEffect(uiState.isLandscapeGameplay) {
+                // Switch between fullscreen landscape (active gameplay) and portrait (splash/setup/swap/summary)
+                LaunchedEffect(uiState.isLandscapeGameplay, showSplash) {
                     val controller = WindowCompat.getInsetsController(window, window.decorView)
                     if (uiState.isLandscapeGameplay) {
                         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -108,8 +113,8 @@ class MainActivity : ComponentActivity() {
                     } else {
                         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                         controller.show(WindowInsetsCompat.Type.systemBars())
-                        controller.isAppearanceLightStatusBars = true
-                        controller.isAppearanceLightNavigationBars = true
+                        controller.isAppearanceLightStatusBars = !showSplash
+                        controller.isAppearanceLightNavigationBars = !showSplash
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                 }
@@ -201,6 +206,13 @@ class MainActivity : ComponentActivity() {
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 16.dp)
                     )
+
+                    AnimatedVisibility(
+                        visible = showSplash,
+                        exit = fadeOut(animationSpec = tween(durationMillis = 300))
+                    ) {
+                        SplashScreen(onFinished = { showSplash = false })
+                    }
                 }
                 }
 
